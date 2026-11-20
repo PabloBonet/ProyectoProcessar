@@ -2291,3 +2291,20 @@ DELIMITER ;
 
 
 
+-- 20261119 --
+
+ALTER TABLE `linkcompro` ADD INDEX `idca_idra`(`idcomprobaa`, `idregistroa`),
+ ADD INDEX `idcb_idrb`(`idcomprobab`, `idregistrob`)
+ 
+ ALTER TABLE `trazaie` ADD INDEX `idtraza`(`idtraza`),
+ ADD INDEX `articulo`(`articulo`),
+ ADD INDEX `fecha`(`fecha`),
+ ADD INDEX `tabla`(`tabla`),
+ ADD INDEX `registroi`(`registroi`),
+ ADD INDEX `campo`(`campo`),
+ ADD INDEX `tab_reg`(`tabla`, `registroi`);
+
+
+
+
+
