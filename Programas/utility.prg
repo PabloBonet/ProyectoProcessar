@@ -14753,12 +14753,51 @@ PARAMETERS pan_idcomproba, pan_idregistro, par_entidadrp
 					ENDIF
 				ENDIF 
 
-						
-*!*				*Registracion Contable de la Anulacion	
+					
+*!*				*Registracion Contable de la Anulacion o Eliminar Asiento Contable del Comprobante Original
+				
+				IF TYPE("_SYSANULARP")=='C' THEN 
+					IF SUBSTR(_SYSANULARP,1,1)=='1' THEN  &&Debo Eliminar el Asiento del Comprobante Original 
+					
+						v_tabla_asi=""
+						IF v_tablaor = 'detallecobros' THEN 
+							v_tabla_asi = 'recibos'
+						ENDIF 
+						IF v_tablaor = 'detallepagos' THEN 
+							v_tabla_asi = 'pagosprov'
+						ENDIF 
 
-				nuevo_asiento = Contrasiento( 0,_SYSCONTRADH, v_tablaPor, pan_idregistro, 'anularp', v_idanulaRP)
-				
-				
+						sqlmatriz(1)=" select * from asientoscompro where tabla = '"+ALLTRIM(v_tabla_asi)+"' and idregicomp = "+ALLTRIM(STR(pan_idregistro))
+						verror=sqlrun(vconeccionAn ,"SelAsiento")
+						IF verror=.f.  
+						    MESSAGEBOX("Ha Ocurrido un Error en Seleccion del Asiento ",0+48+0,"Error")
+							=abreycierracon(vconeccionAn,"")	
+						ENDIF
+						SELECT SelAsiento
+						GO TOP 
+						IF !EOF() THEN 						
+							ve_idasiento = SelAsiento.idasiento
+							* Elimino Asiento * 
+							sqlmatriz(1)="DELETE FROM asientos WHERE idasiento = " + ALLTRIM(STR(ve_idasiento))
+							verror=sqlrun(vconeccionAn,"asiento1")
+
+							* Elimino Asociacion con Comprobantes 
+							sqlmatriz(1)="DELETE FROM asientoscompro WHERE idasiento = " + ALLTRIM(STR(ve_idasiento))
+							verror=sqlrun(vconeccionAn,"asiento1")
+
+							* Elimino Asociacion con Asientos Agrupados si la Hubiere 
+							sqlmatriz(1)="DELETE FROM asientosg WHERE idasiento = " + ALLTRIM(STR(ve_idasiento))
+							verror=sqlrun(vconeccionAn,"asiento1")
+						ENDIF 
+						USE IN SelAsiento
+					ELSE 
+						nuevo_asiento = Contrasiento( 0,_SYSCONTRADH, v_tablaPor, pan_idregistro, 'anularp', v_idanulaRP)								
+					ENDIF 
+				ELSE 
+					nuevo_asiento = Contrasiento( 0,_SYSCONTRADH, v_tablaPor, pan_idregistro, 'anularp', v_idanulaRP)
+				ENDIF 
+
+			
 				
 				IF v_tablaor = 'detallecobros'
 				
@@ -14788,12 +14827,7 @@ PARAMETERS pan_idcomproba, pan_idregistro, par_entidadrp
 *!*						v_idcomprobar =  comproObjtmp.getidcomprobante("RETENCION")
 				v_idcomprobarii =  comproObjtmp.getidcomprobante("RETENCION IIBB STA FE")
 				v_idcomprobarga =  comproObjtmp.getidcomprobante("RETENCION GANANCIAS")
-				
-							
-				
-				
-				
-				
+			
 				
 					sqlmatriz(1)=" select * from linkcompro where idcomprobaa = "+ALLTRIM(STR(pan_idcomproba))+" and idregistroa = "+ALLTRIM(STR(pan_idregistro))
 				
@@ -37301,21 +37335,48 @@ ENDFUNC
 FUNCTION actualizarGrupolineas
 *#/****************************
 *** FUNCIÓN QUE ACTUALIZA LOS GRUPOS DE LINEAS-ARTICULOS  ***
-**  RETORNO: true si se actualizo correctamente, false en otro caso
+**  RETORNO: true si se actualizo correctamente o si no tiene habilitado la definición de grupos por lineas, false en otro caso
 *#/****************************
 
 
+IF TYPE('_SYSTIPOGRLIA') ='U' OR _SYSTIPOGRLIA = 0 THEN && No se definieron Grupos para las Lineas
+	RETURN .T.
+ENDIF 
 
-sqlmatriz(1)="select * from lineas"
-verror=sqlrun(vconeccionF,"lineas_sql")
+* Me conecto a la BD
+
+vconeccionF=abreycierracon(0,_SYSSCHEMA)	
+
+
+sqlmatriz(1)=" select a.articulo,l.detalle as linea from articulos a left join lineas l on a.linea = l.linea "
+sqlmatriz(2)=" where a.articulo not in (SELECT idmiembro FROM grupos g left join grupoobjeto o on g.idgrupo = o.idgrupo where g.idtipogrupo = "+ALLTRIM(STR(_SYSTIPOGRLIA))+")"
+
+verror=sqlrun(vconeccionF,"artiact_sql")
 IF verror=.f.  
-    MESSAGEBOX("Ha Ocurrido un Error en la Busqueda de lineas",0+16+256,"Actualizar grupo lineas")
+    MESSAGEBOX("Ha Ocurrido un Error en la Busqueda de articulos sin grupo de linea",0+16+256,"Actualizar grupo lineas")
     
 	* me desconecto	
 	=abreycierracon(vconeccionF,"")
-    RETURN 
+    RETURN .F.
 ENDIF 
 
 
+SELECT artiact_sql
+GO TOP 
+
+DO WHILE NOT EOF()
+
+
+	v_articulo 	= artiact_sql.articulo
+	v_linea		= artiact_sql.linea
 	
+	GruposArtLinea(v_articulo,v_linea,'+',vconeccionF)
+	
+	
+	SELECT artiact_sql
+	SKIP 1
+ENDDO
+
+
+	RETURN .T.
 ENDFUNC 
