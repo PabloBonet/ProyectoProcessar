@@ -2305,6 +2305,53 @@ ALTER TABLE `linkcompro` ADD INDEX `idca_idra`(`idcomprobaa`, `idregistroa`),
  ADD INDEX `tab_reg`(`tabla`, `registroi`);
 
 
+-- 20261203 --
 
+ALTER TABLE ajustestockh
+ADD INDEX articulo_deposito (articulo, deposito);
+
+
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS `processar_horlit`.`p_depostock` $$
+CREATE DEFINER=`processaradmin`@`%` PROCEDURE `p_depostock`(in pdeposito int, in particulo char(50))
+BEGIN
+
+    set @vnombreart  := ' ' ;
+    set @vstocktot   := 0.00 ;
+    set @vstock      := 0.00 ;
+    set @vstockmin   := 0.00 ;
+    set @vpendiente  := 0.00 ;
+    set @vpendienter := 0.00 ;
+    set @vpendientef := 0.00 ;
+
+   /* VERSION 1
+   select `m`.`detalle` ,ifnull(`u`.`stocktot`,0) , sum((if((`t`.`ie` = 'I'),1,if((`t`.`ie` = 'E'),-(1),0)) * `a`.`cantidad`)) ,`m`.`stockmin`, ifnull(`p`.`pendiente`,0), ifnull(`f`.`pendrem`,0) as `pendienter`, ifnull(`r`.`pendfact`,0) as `pendientef`
+    into @vnombreart, @vstocktot, @vstock, @vstockmin, @vpendiente, @vpendienter, @vpendientef
+    from ((((`ajustestockh` `a` left join `tipomstock` `t` on((`a`.`idtipomov` = `t`.`idtipomov`)))
+    left join `articulos` `m` on((`a`.`articulo` = `m`.`articulo`))) left join `r_articulostock` `u` on((`a`.`articulo` = `u`.`articulo`)))
+    left join `r_artpendiente` `p` on((`a`.`articulo` = `p`.`articulo` and `p`.`idmate` = 0)))
+    left join (SELECT articulo,sum(pendrem) as pendrem FROM facturapendrem group by articulo) `f`  on(convert(`a`.`articulo` using utf8mb3) = convert(`f`.`articulo` using utf8mb3))
+    left join (SELECT articulo,sum(pendfact) as pendfact FROM remitopendfact group by articulo) `r` on(convert(`a`.`articulo` using utf8mb3) = convert(`r`.`articulo` using utf8mb3))
+    where `a`.`deposito` = pdeposito and `a`.`articulo`= particulo and (not(`a`.`idajusteh` in (select `a`.`id` from `r_ultimoestado` `a`
+    where ((`a`.`tabla` = 'ajustestockh') and (`a`.`idestador` = 2))))) group by `a`.`deposito`,`a`.`articulo`;
+*/
+  select `m`.`detalle` ,ifnull(`u`.`stocktot`,0) , sum((if((`t`.`ie` = 'I'),1,if((`t`.`ie` = 'E'),-(1),0)) * `a`.`cantidad`)) ,`m`.`stockmin`, ifnull(`p`.`pendiente`,0), ifnull(`f`.`pendrem`,0) as `pendienter`, ifnull(`r`.`pendfact`,0) as `pendientef`
+    into @vnombreart, @vstocktot, @vstock, @vstockmin, @vpendiente, @vpendienter, @vpendientef
+    from ((((`ajustestockh` `a` left join `tipomstock` `t` on((`a`.`idtipomov` = `t`.`idtipomov`)))
+    left join `articulos` `m` on((`a`.`articulo` = `m`.`articulo`))) left join `r_articulostock` `u` on((`a`.`articulo` = `u`.`articulo`)))
+    left join `r_artpendiente` `p` on((`a`.`articulo` = `p`.`articulo` and `p`.`idmate` = 0)))
+    left join (SELECT articulo,sum(pendrem) as pendrem FROM facturapendrem where `articulo`= particulo group by articulo) `f`  on(convert(`a`.`articulo` using utf8mb3) = convert(`f`.`articulo` using utf8mb3))
+    left join (SELECT articulo,sum(pendfact) as pendfact FROM remitopendfact where `articulo`= particulo group by articulo) `r` on(convert(`a`.`articulo` using utf8mb3) = convert(`r`.`articulo` using utf8mb3))
+   left join r_ultimoestado l on l.tabla = 'ajustestockh' and a.idajusteh = l.id
+    where `a`.`deposito` = pdeposito and `a`.`articulo`= particulo and (idestador is null or idestador <>2) group by `a`.`deposito`,`a`.`articulo`;
+
+     delete from r_depostock where deposito = pdeposito and articulo = particulo;
+     insert into r_depostock values (pdeposito, particulo, @vnombreart, @vstocktot, @vstock, @vstockmin, @vpendiente,@vpendienter,@vpendientef ) ;
+
+END $$
+
+DELIMITER ;
 
 
