@@ -4187,6 +4187,7 @@ PARAMETERS p_idnp
 ENDFUNC 
 
 
+
 FUNCTION imprimirPresu
 PARAMETERS p_idpresupu
 *#/----------------------------------------
@@ -4207,13 +4208,14 @@ PARAMETERS p_idpresupu
 		
 
 		sqlmatriz(1)=" Select f.*,d.*,c.*,f.numero as numNP,com.tipo as tipoCom, c.detalle as detIVA, v.nombre as nomVend,ca.puntov, tc.idafipcom, pv.electronica as electro, ifnull(af.codigo,'') as tipcomAFIP,l.nombre as nomLoc, p.nombre as nomProv,e.cuit,e.direccion, "
-		sqlmatriz(2)=" e.telefono, e.email, com.comprobante as nomcomp,0 as cantcump from presupu f left join comprobantes com on f.idcomproba = com.idcomproba left join tipocompro tc on com.idtipocompro = tc.idtipocompro left join afipcompro af on tc.idafipcom = af.idafipcom "
-		sqlmatriz(3)=" left join compactiv ca on f.idcomproba = ca.idcomproba and f.pventa = ca.pventa left join puntosventa pv on  ca.pventa = pv.pventa  "
-		sqlmatriz(4)=" left join presupuh d on f.idpresupu = d.idpresupu "
-		sqlmatriz(5)=" left join entidades e on f.entidad = e.entidad left join condfiscal c on e.iva = c.iva"
-		sqlmatriz(6)=" left join vendedores v on f.vendedor = v.vendedor "
-		sqlmatriz(7)=" left join localidades l on e.localidad = l.localidad left join provincias p on l.provincia = p.provincia "
-		sqlmatriz(8)=" where f.idpresupu = "+ ALLTRIM(STR(v_idpresupu))
+		sqlmatriz(2)=" e.telefono, e.email, com.comprobante as nomcomp,0 as cantcump, d.neto as netodet, d.impuestos as impuestosd, d.total as totaldet "
+		sqlmatriz(3)=" from presupu f left join comprobantes com on f.idcomproba = com.idcomproba left join tipocompro tc on com.idtipocompro = tc.idtipocompro left join afipcompro af on tc.idafipcom = af.idafipcom "
+		sqlmatriz(4)=" left join compactiv ca on f.idcomproba = ca.idcomproba and f.pventa = ca.pventa left join puntosventa pv on  ca.pventa = pv.pventa  "
+		sqlmatriz(5)=" left join presupuh d on f.idpresupu = d.idpresupu "
+		sqlmatriz(6)=" left join entidades e on f.entidad = e.entidad left join condfiscal c on e.iva = c.iva"
+		sqlmatriz(7)=" left join vendedores v on f.vendedor = v.vendedor "
+		sqlmatriz(8)=" left join localidades l on e.localidad = l.localidad left join provincias p on l.provincia = p.provincia "
+		sqlmatriz(9)=" where f.idpresupu = "+ ALLTRIM(STR(v_idpresupu))
 			
 					
 		verror=sqlrun(vconeccionF,"np_det_sql")
@@ -4343,6 +4345,164 @@ PARAMETERS p_idpresupu
 	ENDIF 
 
 ENDFUNC 
+
+
+*!*	FUNCTION imprimirPresu
+*!*	PARAMETERS p_idpresupu
+*!*	*#/----------------------------------------
+*!*	* FUNCIÓN PARA IMPRIMIR UN PRESUPUESTO (COMPROBANTES DE LA TABLA PRESUPU)
+*!*	* PARAMETROS: P_IDPRESUPU
+*!*	*#/----------------------------------------
+
+
+*!*		v_idpresupu = p_idpresupu
+*!*		comproObjtmp		= CREATEOBJECT('comprobantesClass')
+*!*		v_idcomprobSol =  comproObjtmp.getidcomprobante("SOLICITUD DE PRESUPUESTO")
+*!*		
+*!*		IF v_idpresupu > 0
+*!*			
+*!*			v_imprimeMonto = 1
+*!*				
+*!*			vconeccionF=abreycierracon(0,_SYSSCHEMA)	
+*!*			
+
+*!*			sqlmatriz(1)=" Select f.*,d.*,c.*,f.numero as numNP,com.tipo as tipoCom, c.detalle as detIVA, v.nombre as nomVend,ca.puntov, tc.idafipcom, pv.electronica as electro, ifnull(af.codigo,'') as tipcomAFIP,l.nombre as nomLoc, p.nombre as nomProv,e.cuit,e.direccion, "
+*!*			sqlmatriz(2)=" e.telefono, e.email, com.comprobante as nomcomp,0 as cantcump from presupu f left join comprobantes com on f.idcomproba = com.idcomproba left join tipocompro tc on com.idtipocompro = tc.idtipocompro left join afipcompro af on tc.idafipcom = af.idafipcom "
+*!*			sqlmatriz(3)=" left join compactiv ca on f.idcomproba = ca.idcomproba and f.pventa = ca.pventa left join puntosventa pv on  ca.pventa = pv.pventa  "
+*!*			sqlmatriz(4)=" left join presupuh d on f.idpresupu = d.idpresupu "
+*!*			sqlmatriz(5)=" left join entidades e on f.entidad = e.entidad left join condfiscal c on e.iva = c.iva"
+*!*			sqlmatriz(6)=" left join vendedores v on f.vendedor = v.vendedor "
+*!*			sqlmatriz(7)=" left join localidades l on e.localidad = l.localidad left join provincias p on l.provincia = p.provincia "
+*!*			sqlmatriz(8)=" where f.idpresupu = "+ ALLTRIM(STR(v_idpresupu))
+*!*				
+*!*						
+*!*			verror=sqlrun(vconeccionF,"np_det_sql")
+*!*			IF verror=.f.  
+*!*			    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA  de la NP",0+48+0,"Error")
+*!*			ENDIF
+
+*!*			SELECT *, SPACE(200) as otvincula FROM np_det_sql INTO TABLE .\presupu_impr WHERE imprimir = 'S'
+
+*!*			sqlmatriz(1)=" Select n.idpresupu, o.fechaot, o.descriptot, p.entidad, p.nombre from otpresupu n left join otordentra o on o.idot = n.idot left join otpedido p on p.idpedido = o.idpedido "
+*!*			sqlmatriz(2)=" where n.idpresupu = "+ ALLTRIM(STR(v_idpresupu))
+*!*			verror=sqlrun(vconeccionF,"otvin_sql")
+*!*			IF verror=.f.  
+*!*			    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Las OT DE Notas de Pedido ",0+48+0,"Error")
+*!*			ENDIF 
+
+*!*			v_otvincula = ""
+*!*			SELECT otvin_sql
+*!*			GO TOP 
+*!*			IF !EOF() THEN 
+*!*				v_otvincula = "O.T. Nro. "+ALLTRIM(STR(otvin_sql.idot))+'  F.'+SUBSTR(otvin_sql.fechaot,7,2)+'/'+SUBSTR(otvin_sql.fechaot,5,2)+'/'+SUBSTR(otvin_sql.fechaot,1,4)+'   '+STR(otvin_sql.entidad,6)+'-'+ALLTRIM(otvin_sql.nombre)+'  - '+ALLTRIM(otvin_sql.descriptot)
+*!*			ENDIF 
+*!*			USE IN otvin_sql 
+*!*			
+*!*			
+*!*			
+*!*			
+*!*				
+*!*			SELECT presupu_impr
+*!*			
+*!*			IF NOT EOF()
+*!*				SELECT presupu_impr
+*!*				ALTER table presupu_impr ADD COLUMN imprMonto I
+*!*				
+*!*				SELECT presupu_impr
+*!*				GO TOP 
+*!*				
+*!*				v_idcomproba 	= presupu_impr.idcomproba
+*!*			
+*!*				IF v_idcomproba == v_idcomprobSol && Si el comprobante es Solicitud de presupuesto no debe mostrar los montos
+*!*					v_imprimeMonto = 0
+*!*				ELSE
+*!*					v_imprimeMonto = 1
+*!*				ENDIF 
+*!*				
+*!*				
+*!*				
+*!*				
+*!*				SELECT presupu_impr
+*!*				GO TOP 
+*!*				replace ALL imprMonto WITH v_imprimeMonto, otvincula WITH v_otvincula
+*!*				
+*!*				
+*!*				SELECT presupu_impr
+*!*				GO TOP 
+*!*				
+*!*				
+*!*				v_tipoCompAfip	= ALLTRIM(presupu_impr.tipcomAFIP)
+*!*				v_codBarra		= ""
+*!*				v_codBarraD 	= ""
+*!*				v_electronica	= .F.
+*!*				v_cuitEmpresa	= _SYSCUIT
+*!*				v_entidad		= presupu_impr.entidad
+*!*				
+*!*				*********************************************
+*!*				** Obtengo los datos anexos al Presupuesto y el cliente si los hubiere 
+*!*				** agrega los datos extra y anexos de la entidad y la nota de pedido a la impresion
+*!*				************************************************************
+*!*				*Anexo Entidades
+*!*				sqlmatriz(1)=" select concat(d.propiedad,SPACE(50)) as propiedad, concat(d.valor,SPACE(200)) as valor, concat(r.tabla,SPACE(15)) as tabla from datosextra d left join reldatosextra r on d.iddatosex = r.iddatosex "
+*!*				sqlmatriz(2)=" where d.imprimir = 'S' and r.tabla = 'entidades' and r.idregistro = "+ ALLTRIM(STR(v_entidad))
+*!*				verror=sqlrun(vconeccionF,"entidadextra_sql")
+*!*				IF verror=.f.  
+*!*				    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Las OT DE Notas de Pedido ",0+48+0,"Error")
+*!*				ENDIF 		
+*!*				
+*!*				*Anexo NP
+*!*				sqlmatriz(1)=" select CONCAT(d.propiedad,SPACE(50)) as propiedad, concat(d.valor,SPACE(200)) as valor , concat(r.tabla,SPACE(15)) as tabla from datosextra d left join reldatosextra r on d.iddatosex = r.iddatosex "
+*!*				sqlmatriz(2)=" where d.imprimir = 'S' and r.tabla = 'presupu' and r.idregistro = "+ ALLTRIM(STR(v_idpresupu))
+*!*				verror=sqlrun(vconeccionF,"npextra_sql")
+*!*				IF verror=.f.  
+*!*				    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Las OT DE Notas de Pedido ",0+48+0,"Error")
+*!*				ENDIF 		
+*!*				
+*!*				SELECT entidadextra_sql
+*!*				GO TOP 
+*!*				IF EOF() THEN 
+*!*					CREATE TABLE entidadex ( propiedad c(50), valor m , tabla c(15)) 
+*!*				ELSE
+*!*					SELECT propiedad , valor , tabla FROM entidadextra_sql INTO TABLE .\entidadex ORDER BY propiedad 
+*!*					ALTER table entidadex alter COLUMN valor m
+*!*				ENDIF 
+*!*				USE IN entidadextra_sql
+*!*				
+
+*!*				SELECT npextra_sql
+*!*				GO TOP 
+*!*				IF EOF() THEN 
+*!*					CREATE TABLE presupuex ( propiedad c(50), valor m , tabla c(15)) 
+*!*				ELSE
+*!*					SELECT propiedad , valor , tabla FROM npextra_sql INTO TABLE .\presupuex ORDER BY propiedad 
+*!*					ALTER table presupuex alter COLUMN valor m
+*!*				ENDIF 
+*!*				USE IN npextra_sql 
+
+
+
+*!*				DO FORM reporteform WITH "presupu_impr;entidadex;presupuex","npcr;entidadexcr;npexcr",v_idcomproba
+*!*				
+*!*				=abreycierracon(vconeccionF,"")	
+
+*!*				* Impresion de Datos Anexos si los hubiere
+*!*				=ImprimirDetalleAnexo ('presupu', v_idpresupu)
+*!*			
+*!*				
+*!*			ELSE
+*!*				MESSAGEBOX("Error al cargar la NP  para imprimir",0+48+0,"Error al cargar la NP")
+*!*				RETURN 	
+*!*			ENDIF 
+*!*			
+*!*			
+
+*!*		ELSE
+*!*			MESSAGEBOX("NO se pudo recuperar El Presupuesto ID <= 0",0+16,"Error al imprimir")
+*!*			RETURN 
+
+*!*		ENDIF 
+
+*!*	ENDFUNC 
 
 
 FUNCTION imprimirTransferenciaCaja
@@ -8126,8 +8286,6 @@ PARAMETERS p_idremito, p_ubicacion
 * Retorna True: si se genero el TXT correctamente, False en otro caso
 *#/****************************
 
-
-
 	IF TYPE('p_idremito') <> 'N'
 		MESSAGEBOX("Parametro 'P_IDREMITO' incorrecto",0+16+256,"Imprimir Remito")
 		RETURN .F.
@@ -8199,46 +8357,6 @@ PARAMETERS p_idremito, p_ubicacion
 	ELSE
 		v_tipoNotaPedido = "" 
 	ENDIF 
-				
-		
-*!*		sqlmatriz(1)=" select p.idcomproba as idcomp, v.puntov as actividad, p.numero, '0001' as succliente, p.entidad as cliente, p.apellido as nomb_fanta,p.direccion as domi_fanta, c.detalle as iva, "
-*!*		sqlmatriz(2)=" p.cuit, '0001' as suctranspo, p.transporte, p.nomtransp as nomtrans,p.fecha as fecharemi, if(u.idestador = 2, 'S','N') as anulado, p.direntrega as domi_entre, p.observa1 as pieremito1, "
-*!*		sqlmatriz(3)=" p.observa2 as pieremito2,p.observa3 as pieremito3,p.observa4 as pieremito4, a.apellido as nomcarpi,ifnull(l.idb,0) as idot,ifnull(l.idb,0) as nroot, '0001' as nroserie, ifnull(t.idnp,0) as nronp, "
-*!*		sqlmatriz(4)=" ifnull(n.fecha,'') as fechanp, ifnull(n.idnp,0) as idnp, 0 as propiedad, '' as nomprop, '' as codvalor, '' as nomvalor, '' as color, '' as nomcolor, h.cantidad as cantsoli, h.cantidad as cantfactu,  "
-*!*		sqlmatriz(5)=" h.cantidadfc as kgfactu, 0.00 as mt2factu, ifnull(q.etiqueta,'') as etiqueta, ifnull(d.valor,'              ') as nrooc, h.articulo, h.detalle as nomarti, '01' as tipoot, "	
-*!*		sqlmatriz(6)=" if(substr(h.articulo,1,1) = '0','04',if(substr(h.articulo,1,1) = '1' or substr(h.articulo,1,1) = '2','02','00')) as subtipo, a.entidad as codcarpi "
-*!*		sqlmatriz(7)=" from remitos p left join remitosh h on p.idremito = h.idremito "
-*!*		sqlmatriz(8)=" left join linkregistro l on tablaa = 'remitosh' and campoa = 'idremitoh' and tablab = 'ot' and campob = 'idot' and h.idremitoh = l.ida "
-*!*		sqlmatriz(9)=" left join ot t on l.idb = t.idot left join np n on t.idnp = n.idnp left join etiquetanp q on n.idetiqueta = q.idetiqueta "
-*!*		sqlmatriz(10)=" left join reldatosextra r on r.tabla = 'np' and n.idnp = r.idregistro left join datosextra d on r.iddatosex = d.iddatosex and d.propiedad = 'OC' " 
-*!*		sqlmatriz(11)=" left join puntosventa v on p.pventa = v.pventa left join entidades e on p.entidad = e.entidad left join condfiscal c on e.iva = c.iva "
-*!*		sqlmatriz(12)=" left join ultimoestado u  on u.tabla = 'remitos' and u.campo = 'idremito' and p.idremito = u.id left join entidades a on p.entidadaso = a.entidad "
-*!*		sqlmatriz(13)=" where p.idremito = "+ALLTRIM(STR(p_idremito))+" order by l.idb "
-
-
-*!*		verror=sqlrun(vconeccionF,"TmpRemiAux3")
-*!*		IF verror=.f.  
-*!*		    MESSAGEBOX("Ha Ocurrido un Error al EXAMINAR el Archivo de Cabecera de Remitos.",0+48+0,"Error")
-*!*			=abreycierracon(vconeccionF,"")
-*!*			RETURN .F.
-*!*		ENDIF 
-*!*		
-*!*		
-*!*		
-*!*		
-*!*		SELECT * FROM TmpRemiAux3 WHERE ALLTRIM(nrooc) <> '' INTO TABLE TmpRemiAux2
-*!*		
-*!*		SELECT TmpRemiAux2
-*!*		GO TOP 
-*!*		
-*!*		IF NOT EOF()
-*!*			SELECT * FROM TmpRemiAux2 INTO TABLE TmpRemiAux
-*!*		ELSE
-*!*			
-*!*			SELECT * FROM TmpRemiAux3  INTO TABLE TmpRemiAux
-*!*		
-*!*		ENDIF 
-*!*		
 
 
 
@@ -8247,7 +8365,7 @@ PARAMETERS p_idremito, p_ubicacion
 	sqlmatriz(3)=" p.observa2 as pieremito2,p.observa3 as pieremito3,p.observa4 as pieremito4, a.apellido as nomcarpi,ifnull(l.idb,0) as idot,ifnull(l.idb,0) as nroot, '0001' as nroserie, ifnull(t.idnp,0) as nronp, "
 	sqlmatriz(4)=" ifnull(n.fecha,'') as fechanp, ifnull(n.idnp,0) as idnp, 0 as propiedad, '' as nomprop, '' as codvalor, '' as nomvalor, '' as color, '' as nomcolor, h.cantidad as cantsoli, h.cantidad as cantfactu,  "
 	sqlmatriz(5)=" h.cantidadfc as kgfactu, 0.00 as mt2factu, ifnull(q.etiqueta,'') as etiqueta, '              ' as nrooc, h.articulo, h.detalle as nomarti, '01' as tipoot, "	
-	sqlmatriz(6)=" if(substr(h.articulo,1,1) = '0','04',if(substr(h.articulo,1,1) = '1' or substr(h.articulo,1,1) = '2' or substr(h.articulo,1,1) = '3','02','00')) as subtipo, a.entidad as codcarpi, r.unidad, af.unidadf "
+	sqlmatriz(6)=" if(substr(h.articulo,1,1) = '0','04',if(substr(h.articulo,1,1) = '1' or substr(h.articulo,1,1) = '2' or substr(h.articulo,1,1) = '3','02','00')) as subtipo, a.entidad as codcarpi, r.unidad, af.unidadf, h.idremitoh "
 	sqlmatriz(7)=" from remitos p left join remitosh h on p.idremito = h.idremito left join articulos r on h.articulo = r.articulo left join articulosf af on r.articulo = af.articulo "
 	sqlmatriz(8)=" left join linkregistro l on tablaa = 'remitosh' and campoa = 'idremitoh' and tablab = 'ot' and campob = 'idot' and h.idremitoh = l.ida "
 	sqlmatriz(9)=" left join ot t on l.idb = t.idot left join np n on t.idnp = n.idnp left join etiquetanp q on n.idetiqueta = q.idetiqueta "
@@ -8333,15 +8451,126 @@ PARAMETERS p_idremito, p_ubicacion
 	
 	SELECT * FROM TmpRemiAux3 INTO TABLE tmpremiaux
 	
-
 	
-	SELECT * from TmpRemiAux INTO TABLE tmpRemi
+	ALTER table tmpremiaux alter COLUMN idot I
+	
+	tipoComproObjtmp 	= CREATEOBJECT('comprobantesclass')
+	
+
+		
+	SELECT tmpremiaux
+	v_idcomprobaremi = tmpremiaux.idcomp
+
+	SELECT TmpRemiAux 
+	
+
+		*** Obtengo las trazas ***
+*!*			sqlmatriz(1)=" select h.idremitoh, h.articulo,h.cantidad,ifnull(t.idtraza,'0000000000') as idtraza "
+*!*			sqlmatriz(2)=" from linkcompro l  left join ajustestockh a on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaAju))+" and l.idregistroa = a.idajuste "
+*!*			sqlmatriz(3)=" left join trazaie t on t.tabla = 'ajustestockh' and t.registroi = a.idajusteh "
+*!*			sqlmatriz(4)=" left join remitosh h on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistrob = h.idremito "
+*!*			sqlmatriz(5)=" where h.idremito = "+ALLTRIM(STR(p_idremito))+" and a.articulo = h.articulo group by h.idremitoh "
+
+
+
+	DO CASE
+	CASE v_tipoNotaPedido ="PRE"
+	
+		v_idcomprobaCumpPRE = tipoComproObjtmp.getidcomprobante("CUMP. NP PRENSA")
+		
+		sqlmatriz(1)=" select h.idremitoh, h.articulo,h.cantidad,ifnull(t.idtraza,'0000000') as idtraza "
+		sqlmatriz(2)=" from linkcompro l  left join cumplimentah a on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaCumpPRE))+" and l.idregistrob = a.idcump "
+		sqlmatriz(3)=" left join trazaie t on t.tabla = 'cumplimentah' and t.registroi = a.idcumph "
+		sqlmatriz(4)=" left join remitosh h on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistroa = h.idremito "
+		sqlmatriz(5)=" where h.idremito = "+ALLTRIM(STR(p_idremito))+" and a.articulo = h.articulo group by h.idremitoh "
+
+
+	CASE v_tipoNotaPedido ="DIS"
+		v_idcomprobaAju = tipoComproObjtmp.getidcomprobante("AJUSTE DE STOCK")
+		
+		sqlmatriz(1)=" select h.idremitoh, h.articulo,h.cantidad,ifnull(t.idtraza,'0000000') as idtraza "
+		sqlmatriz(2)=" from linkcompro l  left join ajustestockh a on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaAju))+" and l.idregistrob = a.idajuste "
+		sqlmatriz(3)=" left join trazaie t on t.tabla = 'ajustestockh' and t.registroi = a.idajusteh "
+		sqlmatriz(4)=" left join remitosh h on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistroa = h.idremito "
+		sqlmatriz(5)=" where h.idremito = "+ALLTRIM(STR(p_idremito))+" and a.articulo = h.articulo group by h.idremitoh "
+
+	CASE v_tipoNotaPedido ="PIN"
+		v_idcomprobaCumpPIN = tipoComproObjtmp.getidcomprobante("CUMP. NP PINTURA")
+		v_idcomprobaAju = tipoComproObjtmp.getidcomprobante("AJUSTE DE STOCK")
+*!*			
+*!*			sqlmatriz(1)=" select h.idremitoh, h.articulo,h.cantidad,ifnull(t.idtraza,'0000000') as idtraza "
+*!*			sqlmatriz(2)=" from linkcompro l  left join cumplimentah a on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaCumpPIN))+" and l.idregistrob = a.idcump "
+*!*			sqlmatriz(3)=" left join trazaie t on t.tabla = 'cumplimentah' and t.registroi = a.idcumph "
+*!*			sqlmatriz(4)=" left join remitosh h on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistroa = h.idremito "
+*!*			sqlmatriz(5)=" where h.idremito = "+ALLTRIM(STR(p_idremito))+" and a.articulo = h.articulo group by h.idremitoh "
+
+		sqlmatriz(1)=" SELECT n.idb as idot, t.articulo,t.cantidad,ifnull(t.idtraza,'0000000') as idtraza "
+		sqlmatriz(2)=" FROM trazaie t left join ajustestockh a on t.tabla = 'ajustestockh' and t.registroi = a.idajusteh left join linkcompro l on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaAju))+" and a.idajuste = l.idregistrob "
+		sqlmatriz(3)=" left join remitosh h on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistroa = h.idremito  "
+		sqlmatriz(4)=" left join linkregistro n on n.tablaa = 'remitosh' and n.ida = h.idremitoh and n.tablab = 'ot' "
+		sqlmatriz(5)=" where a.articulo = h.articulo and t.cantidad < 0 "
+
+	 
+	 
+	OTHERWISE
+
+	ENDCASE
+
+
+*!*			sqlmatriz(1)=" select h.idremitoh, h.articulo,h.cantidad,ifnull(t.idtraza,'0000000000') as idtraza "
+*!*			sqlmatriz(2)=" from linkcompro l  left join ajustestockh a on l.idcomprobab = "+ALLTRIM(STR(v_idcomprobaAju))+" and l.idregistrob = a.idajuste "
+*!*			sqlmatriz(3)=" left join trazaie t on t.tabla = 'ajustestockh' and t.registroi = a.idajusteh "
+*!*			sqlmatriz(4)=" left join remitosh h on l.idcomprobaa = "+ALLTRIM(STR(v_idcomprobaremi))+" and l.idregistroa = h.idremito "
+*!*			sqlmatriz(5)=" where h.idremito = "+ALLTRIM(STR(p_idremito))+" and a.articulo = h.articulo group by h.idremitoh "
+
+		
+		
+		
+		verror=sqlrun(vconeccionF,"trazaremi_sql")
+		v_nrooc = ""
+		
+		IF verror=.f.  
+		    MESSAGEBOX("Ha Ocurrido un Error al obtener la traza del remito",0+48+0,"Error")
+			=abreycierracon(vconeccionF,"")
+		ENDIF 
+
+		
+		
+		SET ENGINEBEHAVIOR 70 
+	
+		SELECT trazaremi_sql
+		GO TOP 
+		
+		
+		
+		
+		IF NOT EOF()
+			IF v_tipoNotaPedido = "PIN"
+				SELECT r.*,t.idtraza as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idot = t.idot GROUP BY r.idremitoh INTO TABLE tmpRemi
+			ELSE
+				SELECT r.*,t.idtraza as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idremitoh = t.idremitoh GROUP BY r.idremitoh INTO TABLE tmpRemi
+			ENDIF 
+			
+		ELSE
+			SELECT r.*,'0000000' as traza from TmpRemiAux r INTO TABLE tmpRemi
+		
+		ENDIF 
+	
+	SET ENGINEBEHAVIOR 90
+	
+	SELECT tmpremi
+	GO TOP 
+			
+
+*!*		SELECT * from TmpRemiAux INTO TABLE tmpRemi
 
 	SELECT tmpRemi 
 	GO TOP 
 	PPP_SUCCLIENTE = TmpRemi.SUCCLIENTE
 	PPP_CLIENTE    = TmpRemi.CLIENTE
 	P_NOMCARPI     = TmpRemi.NOMCARPI
+	
+	
 	
 	
 	
@@ -8479,19 +8708,25 @@ PARAMETERS p_idremito, p_ubicacion
 							CASE TmpRemi.subtipo == "02" && Perfiles
 								v_detalle=""
 								v_codigo = ""	
-								v_detalle 	= ALLTRIM(TmpRemi.nomarti)
-								v_codigo	= substr(ALLTRIM(articulo),1,len(ALLTRIM(articulo))-1)+"-"+ substr(ALLTRIM(articulo),len(ALLTRIM(articulo)),1)
+								v_traza		= IIF(VAL(ALLTRIM(tmpremi.traza))=0,"","T"+ALLTRIM(tmpremi.traza))
+								v_detalle 	= ALLTRIM(v_traza)+" "+ALLTRIM(TmpRemi.nomarti)
+								v_codigo	= substr(ALLTRIM(tmpremi.articulo),1,len(ALLTRIM(tmpremi.articulo))-1)+"-"+ substr(ALLTRIM(tmpremi.articulo),len(ALLTRIM(tmpremi.articulo)),1)
 								
 							CASE TmpRemi.subtipo == "04" && Accesorios
 								v_detalle=""
 								v_codigo = ""
+*!*									v_traza		= ALLTRIM(tmpremi.traza)
+*!*									v_detalle 	= "T"+ALLTRIM(v_traza)+" "+ALLTRIM(TmpRemi.nomarti)
+							
 								v_detalle 	= ALLTRIM(TmpRemi.nomarti)
-								v_codigo	= ALLTRIM(articulo)
+								v_codigo	= ALLTRIM(tmpremi.articulo)
 							OTHERWISE 
 								v_detalle=""
 								v_codigo = ""
+*!*									v_traza		= ALLTRIM(tmpremi.traza)
+*!*									v_detalle 	= "T"+ALLTRIM(v_traza)+" "+ALLTRIM(TmpRemi.nomarti)
 								v_detalle 	= ALLTRIM(TmpRemi.nomarti)
-								v_codigo	= ALLTRIM(articulo)
+								v_codigo	= ALLTRIM(tmpremi.articulo)
 						ENDCASE 
 	 			ENDCASE 
 	 			*********************************************************************************************************************************
@@ -8951,7 +9186,6 @@ v_tablaDatos	= p_tablaDatos
 
 **** Busco el comprobante asociado ***
 vconeccionA=abreycierracon(0,_SYSSCHEMA)	
-	
 
 
 *!*		**** Busco el comprobante asociado ***
@@ -8969,6 +9203,25 @@ vconeccionA=abreycierracon(0,_SYSSCHEMA)
 	ENDIF
 	
 	
+	sqlmatriz(1)=" SELECT * FROM tipomstock where idtipomov = "+ALLTRIM(STR(v_idtipomov))
+	
+	verror=sqlrun(vconeccionA,"tipomstock_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA  de Tipos de movimientos de stock",0+48+0,"Error")
+	    =abreycierracon(vconeccionA,"")
+	    RETURN .F.
+	ENDIF
+	
+	
+	SELECT tipomstock_sql
+	GO TOP 
+	IF NOT EOF()
+	
+		v_ie = tipomstock_sql.ie
+	ELSE
+		v_ie = "U"
+	ENDIF 
+
 
 IF EMPTY(ALLTRIM(v_tablaDatos)) = .T. AND v_idcomproba > 0 AND EMPTY(ALLTRIM(v_nombreCampo)) = .F. AND v_idregistro > 0
 *** Si la tabla de datos está vacia y tengo los otros campos, busco en la base de datos los articulos para ese comprobante, antes de hacer los ajustes **
@@ -9006,7 +9259,7 @@ IF EMPTY(ALLTRIM(v_tablaDatos)) = .T. AND v_idcomproba > 0 AND EMPTY(ALLTRIM(v_n
 
 		ENDCASE
 		
-	
+
 		
 		verror=sqlrun(vconeccionA,"detallecomp_sqla")
 		IF verror=.f.  
@@ -9036,13 +9289,10 @@ IF EMPTY(ALLTRIM(v_tablaDatos)) = .T. AND v_idcomproba > 0 AND EMPTY(ALLTRIM(v_n
 			INSERT INTO &v_tablaDatos SELECT * FROM detallecomp_sql
 		
 		ENDIF 
-				
-
-
+	
 	ENDIF 
 	
 ENDIF 
-
 
 SELECT &v_tablaDatos
 GO TOP 
@@ -9079,7 +9329,7 @@ PACK
 IF RECCOUNT() = 0 THEN 
 	=abreycierracon(vconeccionA,"")
 	RETURN .T.
-ENDIF 
+ENDIF
 
 SELECT &v_tablaDatos
 GO TOP 
@@ -9106,7 +9356,7 @@ IF v_idregistro	> 0
 	     =abreycierracon(vconeccionA,"")
 	    RETURN .F.
 	ENDIF
-	
+
 	
 *!*		SELECT Comprobante_sql
 *!*		GO TOP 
@@ -9247,8 +9497,6 @@ ENDIF
 		
 		
 
-
-
 	*** INSERTO DETALLE ***			
 
 
@@ -9258,7 +9506,19 @@ ENDIF
 	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA  de tipo de movimiento de stock ",0+48+0,"Error")
 		   
 	ENDIF
+	
 
+	SELECT tipomstock_sql
+	GO top
+	
+	IF EOF()
+	
+		MESSAGEBOX("No se encontraron tipos de movimiento de stock ",0+48+0,"Error")
+		RETURN .F.
+		
+	ENDIF 
+	
+	v_ie	= tipomstock_sql.ie
 	v_descmovStock	= tipomstock_sql.descmov
 *	v_generaEtiqueta = tipomstock_sql.generaeti
 		
@@ -9271,15 +9531,12 @@ ENDIF
 		     =abreycierracon(vconeccionA,"")
 		    RETURN .F.
 		ENDIF
-	
-	SELECT &v_tablaDatos
+
+		SELECT &v_tablaDatos
 	GO TOP 
 
 	IF NOT EOF()
-		
-		
-
-
+	
 		SELECT articulos_sql
 		GO TOP 
 		
@@ -9293,6 +9550,7 @@ ENDIF
 			GO TOP 
 
 			DO WHILE NOT EOF()
+			
 				IF !EMPTY(articulosDatos.articulo) AND articulosDatos.cantidad > 0 THEN 
 					p_tipoope     = 'I'
 					p_condicion   = ''
@@ -9334,10 +9592,174 @@ ENDIF
 					ELSE
 					
 					
+											
+					IF v_idajusteh =  0
+						sqlmatriz(1)=" select last_insert_id() as maxid "
+						verror=sqlrun(vconeccionF,"ultimoIdajusteh")
+						IF verror=.f.  
+						    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA del maximo Numero de indice",0+48+0,"Error")
+							=abreycierracon(vconeccionF,"")	
+						    RETURN  .F.
+						ENDIF 
+						SELECT ultimoIdajusteh
+						GO TOP 
+						v_idajusteh_Ultimo = VAL(ultimoIdajusteh.maxid)
+						USE IN ultimoIdajusteh
+
+						v_idajusteh = v_idajusteh_Ultimo 
+						
+						
+					ENDIF 
+					
+					
+					IF ALLTRIM(TYPE('_SYSCOMPTRAZAS')) = 'U' or EMPTY(ALLTRIM(_SYSCOMPTRAZAS)) =.T.
+						****************
+					else	
+					
+						DIMENSION lamatriz5(8,2)
+						
+						IF v_ie = "I"
+						
+							*** Ingreso el lote con la misma cantidad que el ajustestockh
+							
+							p_tipoope     = 'I'
+							p_condicion   = ''
+							v_titulo      = " EL ALTA "
+							
+							*thisform.calcularmaxh
+					*!*			v_idajusteh = maxnumeroidx("idajusteh","I","ajustestockh",1)
+							v_idtie = 0
+							v_tablaa = "ajustestockh"
+							v_campoa = "idajusteh"
+							v_idregistroia = v_idajusteh 
+							
+							lamatriz5(1,1)='idtie'
+							lamatriz5(1,2)=ALLTRIM(STR(v_idtie))
+							lamatriz5(2,1)='idtraza'
+							lamatriz5(2,2)="'"+ALLTRIM(articulosDatos.lote)+"'"
+							lamatriz5(3,1)='fecha'
+							lamatriz5(3,2)="'"+ALLTRIM(v_fecha)+"'"
+							lamatriz5(4,1)='articulo'
+							lamatriz5(4,2)="'"+ALLTRIM(articulosDatos.articulo)+"'"
+							lamatriz5(5,1)='cantidad'
+							lamatriz5(5,2)=alltrim(STR(articulosDatos.cantidad,10,2))
+							lamatriz5(6,1)='tabla'
+							lamatriz5(6,2)="'"+ALLTRIM(v_tablaa)+"'"
+							lamatriz5(7,1)='campo'
+							lamatriz5(7,2)="'"+ALLTRIM(v_campoa)+"'"
+							lamatriz5(8,1)='registroi'
+							lamatriz5(8,2)= ALLTRIM(STR(v_idregistroia))
+							
+							
+							
+							p_tabla     = 'trazaie'
+							p_matriz    = 'lamatriz5'
+							p_conexion  = vconeccionF
+							IF SentenciaSQL(p_tabla,p_matriz,p_tipoope,p_condicion,p_conexion) = .F.  
+							    MESSAGEBOX("Ha Ocurrido un Error en "+v_titulo+" "+ALLTRIM(STR(v_idajusteh )),0+48+0,"Error")
+							ELSE
+							ENDIF 
+						
+						
+						ELSE
+							IF v_ie = "E"
+						
+						
+								v_articulo 	= articulosDatos.articulo
+								v_cantidad 	= articulosDatos.cantidad
+								v_fecha 	= ALLTRIM(v_fecha)
+								
+								v_obtuvoTrazas =	articuloTraza(v_articulo,v_cantidad,v_fecha,"artitrazatmp") && la tabla generada tiene el formato: articulo C(50), cantidad N(13,2), traza C(10)
+								
+								
+								
+								IF v_obtuvoTrazas = .T.
+						
+									SELECT artitrazatmp
+									GO top
+									
+									DO WHILE NOT EOF()
+								
+										v_traza = artitrazatmp.traza
+										v_cantidad = (artitrazatmp.cantidad * -1 )&&Es negativo por ser de egreso
+										v_arttraza = artitrazatmp.articulo
+								
+										
+										*** Ingreso el lote con la misma cantidad que el ajustestockh
+										
+										p_tipoope     = 'I'
+										p_condicion   = ''
+										v_titulo      = " EL ALTA "
+										
+										*thisform.calcularmaxh
+										*!*			v_idajusteh = maxnumeroidx("idajusteh","I","ajustestockh",1)
+										v_idtie = 0
+										v_tablaa = "ajustestockh"
+										v_campoa = "idajusteh"
+										v_idregistroia = v_idajusteh 
+									
+										lamatriz5(1,1)='idtie'
+										lamatriz5(1,2)=ALLTRIM(STR(v_idtie))
+										lamatriz5(2,1)='idtraza'
+										lamatriz5(2,2)="'"+ALLTRIM(v_traza)+"'"
+										lamatriz5(3,1)='fecha'
+										lamatriz5(3,2)="'"+ALLTRIM(v_fecha)+"'"
+										lamatriz5(4,1)='articulo'
+										lamatriz5(4,2)="'"+ALLTRIM(v_arttraza)+"'"
+										lamatriz5(5,1)='cantidad'
+										lamatriz5(5,2)=alltrim(STR(v_cantidad,10,2))
+										lamatriz5(6,1)='tabla'
+										lamatriz5(6,2)="'"+ALLTRIM(v_tablaa)+"'"
+										lamatriz5(7,1)='campo'
+										lamatriz5(7,2)="'"+ALLTRIM(v_campoa)+"'"
+										lamatriz5(8,1)='registroi'
+										lamatriz5(8,2)= ALLTRIM(STR(v_idregistroia))
+																				
+										p_tabla     = 'trazaie'
+										p_matriz    = 'lamatriz5'
+										p_conexion  = vconeccionF
+										IF SentenciaSQL(p_tabla,p_matriz,p_tipoope,p_condicion,p_conexion) = .F.  
+										    MESSAGEBOX("Ha Ocurrido un Error en "+v_titulo+" "+ALLTRIM(STR(v_idajusteh )),0+48+0,"Error")
+										ELSE
+										ENDIF 
+									
+								
+										SELECT artitrazatmp 
+										SKIP 1
+
+									ENDDO
+								
+								
+									
+								
+								ELSE
+								
+									MESSAGEBOX("Hubo un error al obtener las cantidades de las trazas para el articulo: "+ALLTRIM(v_articulo),0+16+256,"Obtener trazas")
+									
+								ENDIF 
+								
+																
+								
+							ENDIF 
+						
+												
+						
+						ENDIF 
+						
+						
+						
+						
+					ENDIF 	
+						
+						
+						
+											
+					
+					
 					ENDIF						
 					
 				ENDIF
-
+					
 				SELECT articulosDatos
 				SKIP 1
 			ENDDO	
@@ -18124,6 +18546,7 @@ PARAMETERS pf_tabla, pf_idregi, pf_vconeccion
 *#/----------------------------------------
 */ Determina el Filtro de Observación a aplicar en funcion
 */ del filtrado que aplica al comprobante recibido como parametros
+*/ Si Recibe pf_idregi = 0 entonces busca los registros asociados a la Tabla pf_tabla, sin filtrar por comprobante
 *#/----------------------------------------
 	
 	pf_campoid = getIdTabla(pf_tabla) && Obtengo el nombre del campo indice de la tabla
@@ -18148,7 +18571,25 @@ PARAMETERS pf_tabla, pf_idregi, pf_vconeccion
 	
 	IF EOF() THEN 
 		USE IN registrof_sql 
-		RETURN ret_observa 
+		
+		IF ALLTRIM(var_pf_idregi)=="0" THEN && traigo el registro sin filtros si existe
+		
+			sqlmatriz(1)=" Select d.*, f.tabla as tablaf, f.observa " 
+			sqlmatriz(2)="   from observacond d left join observacomp f on f.idobscomp = d.idobscomp "	
+			sqlmatriz(3)="   where f.tabla = '"+ALLTRIM(pf_tabla)+"' and d.valord = '0' order by f.idobscomp "
+			verror=sqlrun(pf_vconeccion,"filtros_sql")
+			IF verror=.f.  
+			    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA del Registro en la Tabla: "+var_pf_idregi+";"+pf_tabla+";"+pf_campoid,0+48+0,"Error")
+			    RETURN ret_observa 
+			ENDIF
+			SELECT *, 1 as cumple FROM filtros_sql INTO TABLE filtros
+			SELECT filtros_sql
+			USE IN filtros_sql
+			SELECT filtros 		
+			GO TOP 
+		ELSE 
+			RETURN ret_observa 
+		ENDIF 
 	ELSE	
 		*///////////////////
 		*/Aca calculo la coincidencia con los filtros definidos para la tabla pasada*//
@@ -18250,6 +18691,139 @@ PARAMETERS pf_tabla, pf_idregi, pf_vconeccion
 	
 RETURN ret_observa 
 ENDFUNC 
+
+
+*!*	FUNCTION FiltroObserva
+*!*	PARAMETERS pf_tabla, pf_idregi, pf_vconeccion
+*!*	*#/----------------------------------------
+*!*	*/ Determina el Filtro de Observación a aplicar en funcion
+*!*	*/ del filtrado que aplica al comprobante recibido como parametros
+*!*	*#/----------------------------------------
+*!*		
+*!*		pf_campoid = getIdTabla(pf_tabla) && Obtengo el nombre del campo indice de la tabla
+*!*		
+*!*		pf_cierraconex = .f.
+*!*		IF pf_vconeccion = 0 THEN 
+*!*			pf_vconeccion=abreycierracon(0,_SYSSCHEMA)	
+*!*			pf_cierraconex = .t.
+*!*		ENDIF 
+
+*!*		ret_Observa = ''
+*!*		var_pf_idregi = IIF((UPPER(type("pf_idregi"))='I' or UPPER(type("pf_idregi"))='N'),ALLTRIM(STR(pf_idregi)),"'"+ALLTRIM(pf_idregi)+"'")	
+*!*		
+*!*		sqlmatriz(1)=" Select * from "+ALLTRIM(pf_tabla)+" where "+pf_campoid+" = "+var_pf_idregi
+*!*		verror=sqlrun(pf_vconeccion,"registrof_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA del Registro en la Tabla: "+var_pf_idregi+";"+pf_tabla+";"+pf_campoid,0+48+0,"Error")
+*!*		    RETURN ret_observa 
+*!*		ENDIF
+*!*		
+*!*		SELECT registrof_sql
+*!*		
+*!*		IF EOF() THEN 
+*!*			USE IN registrof_sql 
+*!*			RETURN ret_observa 
+*!*		ELSE	
+*!*			*///////////////////
+*!*			*/Aca calculo la coincidencia con los filtros definidos para la tabla pasada*//
+*!*			*/ y el registro encontrado */**************
+*!*			*///////////////////
+*!*			
+*!*			sqlmatriz(1)=" Select d.*, f.tabla as tablaf, f.observa " 
+*!*			sqlmatriz(2)="   from observacond d left join observacomp f on f.idobscomp = d.idobscomp "	
+*!*			sqlmatriz(3)="   where f.tabla = '"+ALLTRIM(pf_tabla)+"' order by f.idobscomp "
+*!*			verror=sqlrun(pf_vconeccion,"filtros_sql")
+*!*			IF verror=.f.  
+*!*			    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA del Registro en la Tabla: "+var_pf_idregi+";"+pf_tabla+";"+pf_campoid,0+48+0,"Error")
+*!*			    RETURN ret_observa 
+*!*			ENDIF
+*!*			SELECT *, 0 as cumple FROM filtros_sql INTO TABLE filtros
+*!*			SELECT filtros_sql
+*!*			USE IN filtros_sql
+*!*			SELECT registrof_sql
+*!*			SELECT filtros 		
+*!*			GO TOP 
+*!*			
+*!*			DO WHILE !EOF()
+*!*				v_cumple = 0
+*!*				IF ALLTRIM(filtros.tabla) = ALLTRIM(pf_tabla) THEN 
+*!*						eje = " var_valor = registrof_sql."+ALLTRIM(filtros.campo)
+*!*						&eje
+*!*						eje = " var_valord= "+IIF((UPPER(SUBSTR(filtros.tipo,1,1))='I' or UPPER(SUBSTR(filtros.tipo,1,1))='D' or UPPER(SUBSTR(filtros.tipo,1,1))='F'),'VAL(ALLTRIM(filtros.valord))','ALLTRIM(filtros.valord)')
+*!*						&eje 
+*!*						eje = " var_valorh= "+IIF((UPPER(SUBSTR(filtros.tipo,1,1))='I' or UPPER(SUBSTR(filtros.tipo,1,1))='D' or UPPER(SUBSTR(filtros.tipo,1,1))='F'),'VAL(ALLTRIM(filtros.valorh))','ALLTRIM(filtros.valorh)')
+*!*						&eje 
+
+*!*					DO CASE 
+*!*						CASE UPPER(filtros.compara)="TODOS"
+*!*							v_cumple = 1
+*!*						CASE UPPER(filtros.compara)="ENTRE"
+*!*							IF  var_valor >= var_valord AND var_valor <= var_valorh THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="IGUAL"
+*!*							IF var_valor = var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="MAYOR"
+*!*							IF var_valor > var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="MAYOR O IGUAL"
+*!*							IF var_valor >= var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="MENOR"
+*!*							IF var_valor < var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="MENOR O IGUAL"
+*!*							IF var_valor <= var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+*!*						CASE UPPER(filtros.compara)="DISTINTO"
+*!*							IF var_valor <> var_valord THEN 
+*!*								v_cumple = 1 
+*!*							ENDIF 
+
+*!*					ENDCASE 
+*!*					
+*!*					SELECT filtros
+*!*					replace cumple WITH v_cumple
+*!*				
+*!*				ENDIF 
+*!*			
+*!*				SELECT filtros
+*!*				SKIP 
+
+*!*			ENDDO 
+*!*		ENDIF 
+*!*		
+
+*!*		SET ENGINEBEHAVIOR 70
+*!*		SELECT idobscomp, tabla, observa, SUM(1) as cantidadf, SUM(cumple) as cumplidos, pf_idregi as idreg, pf_campoid as campoid ;
+*!*				FROM  filtros INTO TABLE filtrosele ORDER BY idobscomp GROUP BY idobscomp
+*!*		SET ENGINEBEHAVIOR 90
+*!*		GO TOP 
+*!*		
+*!*		SELECT filtrosele
+*!*		LOCATE FOR cantidadf = cumplidos AND cumplidos > 0 
+*!*		IF FOUND() THEN 
+
+*!*			ret_observa = ALLTRIM(filtrosele.observa)
+*!*		ENDIF   
+*!*		SELECT filtros
+*!*		USE IN filtros
+*!*		SELECT filtrosele
+*!*		USE IN filtrosele
+
+*!*		IF pf_cierraconex THEN 
+
+*!*			=abreycierracon(pf_vconeccion,"")	
+*!*		ENDIF 
+*!*		
+*!*	RETURN ret_observa 
+*!*	ENDFUNC 
 
 
 
@@ -33659,6 +34233,185 @@ ENDFUNC
 
 
 
+*!*	FUNCTION registrarTraza
+*!*	PARAMETERS p_idcomproba,p_nomTabla,p_nomCampo,p_indice
+*!*	*#/----------------------------------------
+*!*	* Función que registra la traza si corresponde según los parámetros pasados en la tabla trazaie
+*!*	* Parámetros:
+*!*	*	p_idcomproba: ID del comprobante que se pasa como parámetro y que va a generar el movimiento de la traza
+*!*	*   p_nomTabla: nombre de la tabla
+*!*	*	p_nomCampo: nombre del campo indice de la tabla
+*!*	*	p_indice: valor del campo indice
+*!*	**
+*!*	* Retorno:
+*!*	*	True: si no se produjeron errores, False en otro caso
+*!*	*#/----------------------------------------
+
+*!*			
+*!*		IF ALLTRIM(TYPE('_SYSCOMPTRAZAS')) = 'U' or EMPTY(ALLTRIM(_SYSCOMPTRAZAS)) =.T.
+*!*			RETURN .T.
+*!*		ENDIF 
+*!*		
+*!*		v_tamarr = ALINES(arrcomptrazas,ALLTRIM(_SYSCOMPTRAZAS),";")
+*!*		v_idcompTraza = 0
+*!*		v_idoperaTraza = 0
+*!*		v_encontro = .F.
+
+*!*		IF v_tamarr > 0
+*!*			
+*!*			i = 1
+*!*			
+*!*			DO WHILE i <= v_tamarr and v_encontro = .F.
+*!*		
+*!*				v_compop = arrcomptrazas(i)
+*!*				
+*!*				v_tamct = ALINES(arrct,ALLTRIM(v_compop),",")
+*!*				
+*!*				IF v_tamct = 2
+*!*				
+*!*					v_idcomparr = arrct(1)
+*!*					v_operaarr  = arrct(2)
+*!*					
+*!*					
+*!*					IF VAL(v_idcomparr) == p_idcomproba
+*!*					
+*!*						v_idcompTraza = VAL(v_idcomparr) 
+*!*						v_operaTraza = VAL(v_operaarr)
+*!*						
+*!*						v_encontro =.T.
+*!*					
+*!*					ENDIF 
+*!*		
+*!*				
+*!*				ENDIF 
+*!*					
+*!*				i = i+1
+
+*!*			ENDDO
+*!*			
+*!*			IF v_encontro = .T.
+*!*				
+*!*				** Si llego hasta acá es porque encontró la operación del comprobante para la traza. 
+*!*				*** Entonces: 
+*!*				**** Busco para el comprobante, el detalle, si es pesada -> pesadah para obtner las cantidades y los articulos y los agrego a la tabla trazaie
+*!*			
+*!*				v_tituloiv = "INGRESAR TRAZA"
+*!*				v_descripiv = "TRAZA"
+*!*				v_tiporetiv = "C"
+*!*				v_valoriv = ""
+*!*				
+*!*				v_trazaiv = ""
+*!*				
+*!*				DO FORM ingresarvalor WITH  v_tituloiv,v_descripiv,v_tiporetiv,v_valoriv TO v_trazaiv
+*!*					
+*!*				IF EMPTY(ALLTRIM(v_trazaiv))=.F.
+*!*					v_idtraza = ALLTRIM(v_trazaiv)
+*!*				ELSE
+*!*					v_idtraza = "0000000"
+*!*				ENDIF 				
+*!*					v_tablah = ""
+*!*					v_campoh = ""
+*!*					v_registroh = ""
+
+*!*				DO CASE  
+*!*				CASE lower(p_nomTabla) == 'cumplimentap'
+*!*					sqlmatriz(1)=" select h.articulo, h.cantidad, p.fecha,h.idcumph as registroi from cumplimentap p left join cumplimentah h on p.idcump = h.idcump "
+*!*					sqlmatriz(2)=" where p."+ALLTRIM(p_nomCampo)+" = "+ALLTRIM(STR(p_indice))
+*!*					
+*!*					v_tablah = "cumplimentah"
+*!*					v_campoh = "idcumph"
+*!*					
+*!*				
+*!*				OTHERWISE
+*!*					sqlmatriz(1)=""
+*!*					sqlmatriz(2)=""
+*!*				ENDCASE 	
+*!*					
+*!*				IF !EMPTY(ALLTRIM(sqlmatriz(1))) THEN 
+*!*								
+*!*						verror=sqlrun(vconeccionF,"detacomp_sql")
+*!*						IF verror=.f.  
+*!*						    MESSAGEBOX("Ha Ocurrido un error al obtener ",0+48+0,"Error")
+*!*						    RETURN p_aliasreto  
+*!*						ENDIF	
+*!*						
+*!*							* me conecto a la base de datos
+*!*							vconeccionE=abreycierracon(0,_SYSSCHEMA)	
+*!*							
+*!*						SELECT detacomp_sql
+*!*						GO top
+*!*					
+*!*						DO WHILE NOT EOF()
+*!*																	
+*!*							v_idtie	= 0
+*!*							v_articulo = detacomp_sql.articulo
+*!*							v_cantidad = (detacomp_sql.cantidad)*v_operaTraza 
+*!*							v_fecha	= DTOS(DATE())
+*!*							v_registroi  = detacomp_sql.registroi
+*!*							
+*!*							p_tipoope     = 'I'
+*!*							p_condicion   = ''
+*!*							p_titulo      = " EL ALTA "
+*!*							p_tabla     = 'trazaie'
+*!*							p_matriz    = 'lamatriz'
+
+*!*							p_conexion  = vconeccionE	
+
+*!*							DIMENSION lamatriz(8,2)
+*!*							
+*!*							lamatriz(1,1)='idtie'
+*!*							lamatriz(1,2)= ALLTRIM(STR(v_idtie))
+*!*							lamatriz(2,1)='idtraza'
+*!*							lamatriz(2,2)= "'"+ALLTRIM(v_idtraza)+"'"
+*!*							lamatriz(3,1)='articulo'
+*!*							lamatriz(3,2)="'"+ALLTRIM(v_articulo)+"'"
+*!*							lamatriz(4,1)='cantidad'
+*!*							lamatriz(4,2)=ALLTRIM(STR(v_cantidad,13,2))
+*!*							lamatriz(5,1)='fecha'
+*!*							lamatriz(5,2)="'"+ALLTRIM(v_fecha)+"'"
+*!*							lamatriz(6,1)='tabla'
+*!*							lamatriz(6,2)="'"+ALLTRIM(v_tablah)+"'"
+*!*							lamatriz(7,1)='campo'
+*!*							lamatriz(7,2)="'"+alltrim(v_campoh)+"'"
+*!*							lamatriz(8,1)='registroi'
+*!*							lamatriz(8,2)=alltrim(STR(v_registroi))
+*!*							
+*!*													
+*!*							IF SentenciaSQL(p_tabla,p_matriz,p_tipoope,p_condicion,p_conexion) = .F.  
+*!*							    MESSAGEBOX("Ha Ocurrido un Error al registrar el movimiento de traza",0+48+0,"Error")
+*!*							    * me desconecto	
+*!*								=abreycierracon(vconeccionE,"") 
+*!*								RETURN .F.
+*!*								
+*!*							ENDIF
+
+*!*							
+*!*							SELECT detacomp_sql
+*!*							SKIP 1
+
+*!*						ENDDO
+*!*											
+*!*							* me desconecto	
+*!*							=abreycierracon(vconeccionE,"") 
+*!*																	
+*!*					ENDIF 
+*!*		
+*!*			ELSE	
+*!*	*!*				MESSAGEBOX("No se pudo obtener el comprobante indicado en la variable: '_SYSCOMPTRAZAS'",0+16+256,"Error al registrar la traza")
+*!*	*!*					
+*!*	*!*				RETURN .F.
+*!*			ENDIF 
+*!*		
+*!*		
+*!*		ELSE
+*!*	*!*			MESSAGEBOX("No se pudo obtener los comprobantes de la variable: '_SYSCOMPTRAZAS'",0+16+256,"Error al registrar la traza")
+*!*				
+*!*			RETURN .T.
+*!*		ENDIF 
+
+*!*		RETURN .T.
+*!*	ENDFUNC 
+
 FUNCTION registrarTraza
 PARAMETERS p_idcomproba,p_nomTabla,p_nomCampo,p_indice
 *#/----------------------------------------
@@ -33721,33 +34474,67 @@ PARAMETERS p_idcomproba,p_nomTabla,p_nomCampo,p_indice
 			*** Entonces: 
 			**** Busco para el comprobante, el detalle, si es pesada -> pesadah para obtner las cantidades y los articulos y los agrego a la tabla trazaie
 		
-			v_tituloiv = "INGRESAR TRAZA"
-			v_descripiv = "TRAZA"
-			v_tiporetiv = "C"
-			v_valoriv = ""
+								
+						
+					
+				 
 			
-			v_trazaiv = ""
-			
-			DO FORM ingresarvalor WITH  v_tituloiv,v_descripiv,v_tiporetiv,v_valoriv TO v_trazaiv
-				
-			IF EMPTY(ALLTRIM(v_trazaiv))=.F.
-				v_idtraza = ALLTRIM(v_trazaiv)
-			ELSE
-				v_idtraza = "0000000"
-			ENDIF 				
-				v_tablah = ""
-				v_campoh = ""
-				v_registroh = ""
+
+
+
+
+
+								  
+	   
+						 
+			 
+				 
+				 
+					
 
 			DO CASE  
 			CASE lower(p_nomTabla) == 'cumplimentap'
+			
+			
+				v_tituloiv = "INGRESAR TRAZA"
+				v_descripiv = "TRAZA"
+				v_tiporetiv = "C"
+				v_valoriv = ""
+				
+				v_trazaiv = ""
+				
+				DO FORM ingresarvalor WITH  v_tituloiv,v_descripiv,v_tiporetiv,v_valoriv TO v_trazaiv
+					
+				IF EMPTY(ALLTRIM(v_trazaiv))=.F.
+					v_idtraza = ALLTRIM(v_trazaiv)
+				ELSE
+					v_idtraza = "0000000"
+				ENDIF 				
+					v_tablah = ""
+					v_campoh = ""
+					v_registroh = ""
+					
+					
 				sqlmatriz(1)=" select h.articulo, h.cantidad, p.fecha,h.idcumph as registroi from cumplimentap p left join cumplimentah h on p.idcump = h.idcump "
 				sqlmatriz(2)=" where p."+ALLTRIM(p_nomCampo)+" = "+ALLTRIM(STR(p_indice))
 				
 				v_tablah = "cumplimentah"
 				v_campoh = "idcumph"
 				
-			
+*!*				CASE lower(p_nomTabla) == 'ajustestockp'
+*!*					sqlmatriz(1)=" select h.articulo, h.cantidad, p.fecha,h.idajusteh as registroi from ajustestockp p left join ajustestockh h on p.idajuste = h.idajuste "
+*!*					sqlmatriz(2)=" where p."+ALLTRIM(p_nomCampo)+" = "+ALLTRIM(STR(p_indice))
+*!*					
+*!*					v_tablah = "ajustestockh"
+*!*					v_campoh = "idajusteh"
+*!*					
+*!*					
+*!*					
+*!*					** Como el movimiento es de ajuste puede ser Ingreso o Egreso, utilizo el tipo de movimiento para determinar si Voy a ingresar a stock la traza asociada al comprobante de ajuste
+*!*					
+				
+				
+   
 			OTHERWISE
 				sqlmatriz(1)=""
 				sqlmatriz(2)=""
@@ -33837,8 +34624,6 @@ PARAMETERS p_idcomproba,p_nomTabla,p_nomCampo,p_indice
 
 	RETURN .T.
 ENDFUNC 
-
-
 
 
 
@@ -37379,4 +38164,138 @@ ENDDO
 
 
 	RETURN .T.
+ENDFUNC 
+
+
+
+
+FUNCTION AsientoContable
+PARAMETERS pas_tabla, pas_idregistro, pas_conexion, pas_importe
+*#/****************************
+*** Contabiliza o Consulta el Asiento si ya está hecho  y lo Visualiza ***
+**  Retorna el idasiento o 0 en caso de no haber asiento
+*#/****************************
+	IF pas_idregistro = 0 THEN 
+		RETURN 0
+	ENDIF 
+	v_idasi = ContabilizaCompro(pas_tabla, pas_idregistro, pas_conexion, pas_importe)
+	IF v_idasi > 0 THEN 
+		DO FORM abmasientosconta WITH v_idasi , "" TO retorno_asi
+		RETURN retorno_asi
+	ENDIF 
+
+ENDFUNC 
+
+FUNCTION articuloTraza
+															   
+*#/****************************
+*** FUNCIÓN OBTENER LAS TRAZAS/LOTES POR ARTICULOS  ***
+**	PARAMETERS: p_TablaArtCant: Nombre de la tabla que incluye los datos de: articulo, cantidad,traza
+**  RETORNO: True: si se obtuvo bien las trazas, False en otro caso.
+*#/****************************
+PARAMETERS p_articulo,p_cantidad,p_fecha,P_tablaArtCant
+
+	
+	IF TYPE('P_tablaArtCant') <> 'C'
+	
+		RETURN .F.
+	
+	ENDIF 
+		
+	IF p_cantidad <= 0
+		RETURN .F.
+	ENDIF 
+	
+	IF EMPTY(ALLTRIM(p_fecha)) =.T.
+		RETURN .F.
+	ENDIF 	
+	
+	IF EMPTY(ALLTRIM(p_articulo)) =.T.
+		RETURN .F.
+	ENDIF 
+	
+	
+	
+	
+	
+*!*		SELECT &P_tablaArtCant
+*!*		GO TOP 
+		vconeccionA=abreycierracon(0,_SYSSCHEMA)	
+
+
+*!*			sqlmatriz(1)=" select a.articulo,l.detalle as linea from articulos a left join lineas l on a.linea = l.linea "
+*!*			sqlmatriz(2)=" where a.articulo not in (SELECT idmiembro FROM grupos g left join grupoobjeto o on g.idgrupo = o.idgrupo where g.idtipogrupo = "+ALLTRIM(STR(_SYSTIPOGRLIA))+")"
+
+		sqlmatriz(1)= " SELECT idtraza,articulo,min(fecha) as fecha,sum(cantidad) as cantidad "
+		sqlmatriz(2)= " FROM trazaie where tabla = 'ajustestockh' and cantidad <> 0  and articulo = '"+ALLTRIM(p_articulo)+"' and fecha <= '"+ALLTRIM(p_fecha)+"'"
+		sqlmatriz(3)= " group by idtraza,articulo order by fecha "
+	
+	
+	
+		verror=sqlrun(vconeccionA,"artiact_sql")
+		IF verror=.f.  
+			MESSAGEBOX("Ha Ocurrido un Error en la Busqueda de articulos sin grupo de linea",0+16+256,"Actualizar grupo lineas")
+
+			* me desconecto	
+			=abreycierracon(vconeccionA,"")
+			RETURN .F.
+					
+		ENDIF 
+		* me desconecto	
+		=abreycierracon(vconeccionA,"")
+
+	v_sc = "CREATE TABLE "+ALLTRIM(P_tablaArtCant)+" free (articulo C(50), cantidad N(13,2), traza C(10)) "
+
+	&v_sc
+	
+	v_saldotraza = p_cantidad
+	
+
+	SELECT artiact_sql
+	GO top
+	
+	DO WHILE NOT EOF() AND v_saldotraza  > 0
+	
+		v_cantidadTraza = artiact_sql.cantidad
+		v_idtraza = artiact_sql.idtraza
+		v_articulo = artiact_sql.articulo
+		
+		
+		*v_cant = v_cantidadTraza - v_saldotraza 
+					
+		IF v_saldotraza <= v_cantidadTraza 
+		
+			v_cant = v_saldotraza 
+				
+			 v_saldotraza = 0
+		ELSE
+				
+			v_cant = v_cantidadTraza 
+				
+			v_saldoTraza = v_saldotraza - v_cantidadTraza 
+				
+		ENDIF 
+		
+		
+		INSERT INTO &P_tablaArtCant VALUES (v_articulo,v_cant, v_idtraza)
+	
+		SELECT  artiact_sql
+		SKIP 1
+
+	ENDDO
+	
+	
+	
+	IF v_saldoTraza > 0
+	
+		v_trazanoasig = "0000000000"
+		INSERT INTO &P_tablaArtCant VALUES (p_articulo,v_saldoTraza, v_trazanoasig )
+	
+		
+	ENDIF 
+	
+	
+	
+	RETURN .T.
+	
 ENDFUNC 
