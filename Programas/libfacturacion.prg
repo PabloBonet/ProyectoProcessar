@@ -1206,7 +1206,7 @@ PARAMETERS pcon_idperiodo
 	vcone=abreycierracon(0,_SYSSCHEMA)	
 
 
-	sqlmatriz(1)=" create temporary table factutmpt as ( select * from facturastmp  where idperiodo = "+STR(pcon_idperiodo)+" )"
+	sqlmatriz(1)=" create temporary table factutmpt as ( select *, idfactura as idfacturat from facturastmp  where idperiodo = "+STR(pcon_idperiodo)+" )"
 	verror=sqlrun(vcone,"facturastmpt_sql")
 	IF verror=.f.  
 	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
@@ -1214,7 +1214,7 @@ PARAMETERS pcon_idperiodo
 		RETURN vretorno	
 	ENDIF 
 
-	sqlmatriz(1)=" create temporary table detatmpt as ( select * from detafactutmp  where idfactura in "
+	sqlmatriz(1)=" create temporary table detatmpt as ( select *, idfactura as idfacturat from detafactutmp  where idfactura in "
 	sqlmatriz(2)=" ( select idfactura from facturastmp where idperiodo = "+STR(pcon_idperiodo)+" ) ) "
 	verror=sqlrun(vcone,"detafactutmpt_sql")
 	IF verror=.f.  
@@ -1223,7 +1223,7 @@ PARAMETERS pcon_idperiodo
 		RETURN vretorno	
 	ENDIF 
 
-	sqlmatriz(1)=" create temporary table imputmpt as ( select * from facturasimptmp  where idfactura in "
+	sqlmatriz(1)=" create temporary table imputmpt as ( select *, idfactura as idfacturat from facturasimptmp  where idfactura in "
 	sqlmatriz(2)=" ( select idfactura from facturastmp where idperiodo = "+STR(pcon_idperiodo)+" ) ) "
 	verror=sqlrun(vcone,"imputmpt_sql")
 	IF verror=.f.  
@@ -1232,7 +1232,7 @@ PARAMETERS pcon_idperiodo
 		RETURN vretorno	
 	ENDIF 
 
-	sqlmatriz(1)=" create temporary table bsertmpt as ( select * from facturasbsertmp  where idfactura in "
+	sqlmatriz(1)=" create temporary table bsertmpt as ( select *, idfactura as idfacturat from facturasbsertmp  where idfactura in "
 	sqlmatriz(2)=" ( select idfactura from facturastmp where idperiodo = "+STR(pcon_idperiodo)+" ) ) "
 	verror=sqlrun(vcone,"bsertmpt_sql")
 	IF verror=.f.  
@@ -1241,7 +1241,7 @@ PARAMETERS pcon_idperiodo
 		RETURN vretorno	
 	ENDIF 
 
-	sqlmatriz(1)=" create temporary table dtmpt as ( select * from facturasdtmp  where idfactura in "
+	sqlmatriz(1)=" create temporary table dtmpt as ( select *, idfactura as idfacturat from facturasdtmp  where idfactura in "
 	sqlmatriz(2)=" ( select idfactura from facturastmp where idperiodo = "+STR(pcon_idperiodo)+" ) ) "
 	verror=sqlrun(vcone,"dtmpt_sql")
 	IF verror=.f.  
@@ -1250,81 +1250,84 @@ PARAMETERS pcon_idperiodo
 		RETURN vretorno	
 	ENDIF 
 
-	* Obtengo los Minimos y Maximos de los id de facturas y de Detalles de Facturas 
-	sqlmatriz(1)=" select COUNT(1) as registros, MAX(idfactura) as maxid, MIN(idfactura) as minid from  factutmpt "
-	verror=sqlrun(vcone,"cantidadfc_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
-	SELECT cantidadfc_sql 
+*** QUITADO PORQUE NO SE CORRIJE DE ESTA FORMA  EL IDFACTURA PARA AUTOINCREMENTAL
+
+*!*		* Obtengo los Minimos y Maximos de los id de facturas y de Detalles de Facturas 
+*!*		sqlmatriz(1)=" select COUNT(1) as registros, MAX(idfactura) as maxid, MIN(idfactura) as minid from  factutmpt "
+*!*		verror=sqlrun(vcone,"cantidadfc_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+*!*		SELECT cantidadfc_sql 
 
 
-	sqlmatriz(1)=" select COUNT(1) as registros, MAX(idfacturah) as maxidh, MIN(idfacturah) as minidh from  detatmpt "
-	verror=sqlrun(vcone,"cantidaddh_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
-	SELECT cantidaddh_sql 
+*!*		sqlmatriz(1)=" select COUNT(1) as registros, MAX(idfacturah) as maxidh, MIN(idfacturah) as minidh from  detatmpt "
+*!*		verror=sqlrun(vcone,"cantidaddh_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+*!*		SELECT cantidaddh_sql 
 
 	
-	var_cantidadfc = IIF(TYPE('cantidadfc_sql.registros')='C',VAL(cantidadfc_sql.registros),cantidadfc_sql.registros)
-	var_maxid	   = cantidadfc_sql.maxid
-	var_minid	   = cantidadfc_sql.minid
+*!*		var_cantidadfc = IIF(TYPE('cantidadfc_sql.registros')='C',VAL(cantidadfc_sql.registros),cantidadfc_sql.registros)
+*!*		var_maxid	   = cantidadfc_sql.maxid
+*!*		var_minid	   = cantidadfc_sql.minid
 
-	var_cantidaddh = IIF(TYPE('cantidaddh_sql.registros')='C',VAL(cantidaddh_sql.registros),cantidaddh_sql.registros)
-	var_maxidh	   = cantidaddh_sql.maxidh
-	var_minidh	   = cantidaddh_sql.minidh
-	
-	* Corrijo idfactura en el temporario de Factura
-	sqlmatriz(1)=" update factutmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" )"
-	verror=sqlrun(vcone,"selfcpt_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
-
-
-	* Corrijo idfactura en el temporario de Detalle de Factura
-	sqlmatriz(1)=" update detatmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ), idfacturah = idfacturah + ( "+STR(idfacturah_ini)+" - "+STR(var_minidh)+") "
-	verror=sqlrun(vcone,"selfcpt_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
-
-	* Corrijo idfactura en el temporario de Impuestos de Facturas 
-	sqlmatriz(1)=" update imputmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
-	verror=sqlrun(vcone,"selfcpt_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
-
-	* Corrijo idfactura en el temporario de Bocas de Servicios de Facturas 
-	sqlmatriz(1)=" update bsertmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
-	verror=sqlrun(vcone,"selfcpt_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
+*!*		var_cantidaddh = IIF(TYPE('cantidaddh_sql.registros')='C',VAL(cantidaddh_sql.registros),cantidaddh_sql.registros)
+*!*		var_maxidh	   = cantidaddh_sql.maxidh
+*!*		var_minidh	   = cantidaddh_sql.minidh
+*!*		
+*!*		* Corrijo idfactura en el temporario de Factura
+*!*		sqlmatriz(1)=" update factutmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" )"
+*!*		verror=sqlrun(vcone,"selfcpt_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
 
 
-	* Corrijo idfactura en el temporario de Facturas Adeudadas asociadas a la facturacion actual 
-	sqlmatriz(1)=" update dtmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
-	verror=sqlrun(vcone,"selfcpt_sql")
-	IF verror=.f.  
-	    MESSAGEBOX("Ha Ocurrido un Error en la Actualizacion del facturasdtmp con deuda de facturas ",0+48+0,"Error")
-		=abreycierracon(vcone,"")
-		RETURN vretorno	
-	ENDIF 
+*!*		* Corrijo idfactura en el temporario de Detalle de Factura
+*!*		sqlmatriz(1)=" update detatmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ), idfacturah = idfacturah + ( "+STR(idfacturah_ini)+" - "+STR(var_minidh)+") "
+*!*		verror=sqlrun(vcone,"selfcpt_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+
+*!*		* Corrijo idfactura en el temporario de Impuestos de Facturas 
+*!*		sqlmatriz(1)=" update imputmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
+*!*		verror=sqlrun(vcone,"selfcpt_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+
+*!*		* Corrijo idfactura en el temporario de Bocas de Servicios de Facturas 
+*!*		sqlmatriz(1)=" update bsertmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
+*!*		verror=sqlrun(vcone,"selfcpt_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+
+
+*!*		* Corrijo idfactura en el temporario de Facturas Adeudadas asociadas a la facturacion actual 
+*!*		sqlmatriz(1)=" update dtmpt set idfactura = idfactura + ( "+STR(idfactura_ini)+" - "+STR(var_minid)+" ) "
+*!*		verror=sqlrun(vcone,"selfcpt_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error en la Actualizacion del facturasdtmp con deuda de facturas ",0+48+0,"Error")
+*!*			=abreycierracon(vcone,"")
+*!*			RETURN vretorno	
+*!*		ENDIF 
+
 
 	* Corrijo la Numeracion de la Factura en el temporario de Facturas
 	*************************************************************************
@@ -1371,7 +1374,8 @@ PARAMETERS pcon_idperiodo
 	sqlmatriz(3)=" stock, idtipoopera, neto, subtotal, descuento, recargo, total, totalimpu, operexenta, anulado, observa1, observa2, "
 	sqlmatriz(4)=" observa3, observa4, idperiodo, ruta1, folio1, ruta2, folio2, fechavenc1, fechavenc2, fechavenc3, proxvenc, confirmada, "
 	sqlmatriz(5)=" astoconta, deudacta, cespcae, caecespven, vendedor, identidadh, interesd, idtipocli,idclascomp )"
-	sqlmatriz(6)=" select idfactura, idcomproba, pventa, numero, tipo, fecha, entidad, servicio, cuenta, apellido, "
+*!*		sqlmatriz(6)=" select idfactura, idcomproba, pventa, numero, tipo, fecha, entidad, servicio, cuenta, apellido, "
+	sqlmatriz(6)=" select 0 as idfactura, idcomproba, pventa, numero, tipo, fecha, entidad, servicio, cuenta, apellido, "
 	sqlmatriz(7)=" nombre, direccion, localidad, iva, cuit, tipodoc, dni, telefono, cp, fax, email, transporte, nomtransp, direntrega, "
 	sqlmatriz(8)=" stock, idtipoopera, neto, subtotal, descuento, recargo, total, totalimpu, operexenta, anulado, observa1, observa2, "
 	sqlmatriz(9)=" observa3, observa4, idperiodo, ruta1, folio1, ruta2, folio2, fechavenc1, fechavenc2, fechavenc3, proxvenc, confirmada, "
@@ -1384,9 +1388,76 @@ PARAMETERS pcon_idperiodo
 	ENDIF 
 
 
+***** Busco los registros recien ingresados para ver que idfactura le asignó la base de datos ***
+	sqlmatriz(1)=" select idfactura, identidadh, idperiodo from facturas where idperiodo = "+STR(pcon_idperiodo)
+	verror=sqlrun(vcone,"selfcidfact_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 
+
+	* Actualizo facturas temporarias con los id autoincrementales asignados a la factura en la base de datos
+	sqlmatriz(1)=" update factutmpt ftmpt join "
+	sqlmatriz(2)=" ( select idfactura, identidadh, idperiodo from facturas where idperiodo = "+STR(pcon_idperiodo)+" ) g "
+	sqlmatriz(3)="  on g.identidadh = ftmpt.identidadh  set ftmpt.idfactura=g.idfactura where ifnull(g.idfactura,0) > 0 "
+	verror=sqlrun(vcone,"upfactutmp_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la Actualización de factutmpt con el nuevo idfactura ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 
+	
+	
+	** ahora tengo que actualizar el resto de las tablas temporarias a partir de la factutmpt
+	** detatmpt
+	sqlmatriz(1)=" update detatmpt t join factutmpt g "
+*!*		sqlmatriz(2)=" ( select idfactura, idfacturat from factutmpt ) g "
+	sqlmatriz(2)="  on g.idfacturat = t.idfacturat  set t.idfactura=g.idfactura where ifnull(g.idfactura,0) > 0 "
+	verror=sqlrun(vcone,"updetatmpt_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la Actualización de detatmpt con el nuevo idfactura ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 	
+
+	** detatmpt
+	sqlmatriz(1)=" update imputmpt t join factutmpt g "
+	sqlmatriz(2)="  on g.idfacturat = t.idfacturat  set t.idfactura=g.idfactura where ifnull(g.idfactura,0) > 0 "
+	verror=sqlrun(vcone,"upimputmpt_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la Actualización de imputmpt con el nuevo idfactura ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 	
+	
+	***bsertmpt 
+	sqlmatriz(1)=" update bsertmpt t join factutmpt g "
+	sqlmatriz(2)="  on g.idfacturat = t.idfacturat  set t.idfactura=g.idfactura where ifnull(g.idfactura,0) > 0 "
+	verror=sqlrun(vcone,"upbsertmpt_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la Actualización de bsertmpt con el nuevo idfactura ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 	
+
+	* dtmpt
+	sqlmatriz(1)=" update dtmpt d join factutmpt g "
+	sqlmatriz(2)="  on g.idfacturat = d.idfacturat  set d.idfactura=g.idfactura where ifnull(g.idfactura,0) > 0 "
+	verror=sqlrun(vcone,"updtmpt_sql")
+	IF verror=.f.  
+	    MESSAGEBOX("Ha Ocurrido un Error en la Actualización de dtmpt con el nuevo idfactura ",0+48+0,"Error")
+		=abreycierracon(vcone,"")
+		RETURN vretorno	
+	ENDIF 	
+
+
+********** ACA MODIFICACION PARA DETALLES DE FACTURAS CON IDFACTURA AUTOINCREMENTAL 
+
 	sqlmatriz(1)=" insert into detafactu ( idfacturah, idfactura, articulo, idconcepto, servicio, cantidad, unidad, cantidadfc, unidadfc, "
 	sqlmatriz(2)=" detalle, unitario, impuestos, total, codigocta, nombrecta, cuota, cantcuotas, padron, impuesto, razonimp, neto, idcuotasd ) "
-	sqlmatriz(3)=" select  idfacturah, idfactura, articulo, idconcepto, servicio, cantidad, unidad, cantidadfc, unidadfc, "
+*!*		sqlmatriz(3)=" select  idfacturah, idfactura, articulo, idconcepto, servicio, cantidad, unidad, cantidadfc, unidadfc, "
+	sqlmatriz(3)=" select  0 as idfacturah, idfactura, articulo, idconcepto, servicio, cantidad, unidad, cantidadfc, unidadfc, "
 	sqlmatriz(4)=" detalle, unitario, impuestos, total, codigocta, nombrecta, cuota, cantcuotas, padron, impuesto, razonimp, neto, idcuotasd from detatmpt  "
 	verror=sqlrun(vcone,"selfcpt_sql")
 	IF verror=.f.  
@@ -1508,7 +1579,7 @@ PARAMETERS pcon_idperiodo
 	
 
 	sqlmatriz(1)=" insert into estadosreg ( idestadosreg, tabla, campo, id, idestador, tipo, fecha ) "
-	sqlmatriz(2)=" select 0, tabla, campo, id, idestador, tipo, fecha from estatmpt "
+	sqlmatriz(2)=" select 0 , tabla, campo, id, idestador, tipo, fecha from estatmpt "
 	verror=sqlrun(vcone,"estadosreg_sql")
 	IF verror=.f.  
 	    MESSAGEBOX("Ha Ocurrido un Error en la BÚSQUEDA de Facturas Temporarias del Período a Facturar ",0+48+0,"Error")
@@ -1593,12 +1664,12 @@ PARAMETERS pcon_idperiodo
 	=abreycierracon(vcone,"")
 	
 	* Calculo los valores para incertar los idregistros en facturacion 
-	idfactura_fin 	 = maxnumeroidx("idfactura","I","facturas",var_cantidadfc) 
-	idfacturah_fin 	 = maxnumeroidx("idfacturah","I","detafactu",var_cantidaddh ) 
+*!*		idfactura_fin 	 = maxnumeroidx("idfactura","I","facturas",var_cantidadfc) 
+*!*		idfacturah_fin 	 = maxnumeroidx("idfacturah","I","detafactu",var_cantidaddh ) 
 *!*		idestadosreg_fin = maxnumeroidx("idestadosreg","I","estadosreg",var_cantidadre ) 
 
-	USE IN cantidadfc_sql
-	USE IN cantidaddh_sql
+*!*		USE IN cantidadfc_sql
+*!*		USE IN cantidaddh_sql
 	USE IN cantidadnu_sql
 	USE IN ptoVta_sql 
 	USE IN estador_sql
