@@ -8514,6 +8514,11 @@ PARAMETERS p_idremito, p_ubicacion
 	 
 	OTHERWISE
 
+
+
+*!*	select h.idremitoh, h.articulo,h.cantidad,'0000000' as idtraza
+*!*	 from remitosh h
+*!*	 where h.idremito = 47612 group by h.idremitoh
 	ENDCASE
 
 
@@ -8546,9 +8551,9 @@ PARAMETERS p_idremito, p_ubicacion
 		
 		IF NOT EOF()
 			IF v_tipoNotaPedido = "PIN"
-				SELECT r.*,t.idtraza as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idot = t.idot GROUP BY r.idremitoh INTO TABLE tmpRemi
+				SELECT r.*,IIF(ISNULL(t.idtraza)=.T.,'0000000',t.idtraza) as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idot = t.idot GROUP BY r.idremitoh INTO TABLE tmpRemi
 			ELSE
-				SELECT r.*,t.idtraza as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idremitoh = t.idremitoh GROUP BY r.idremitoh INTO TABLE tmpRemi
+				SELECT r.*,IIF(ISNULL(t.idtraza)=.T.,'0000000',t.idtraza) as traza from TmpRemiAux r LEFT JOIN trazaremi_sql t ON r.idremitoh = t.idremitoh GROUP BY r.idremitoh INTO TABLE tmpRemi
 			ENDIF 
 			
 		ELSE
@@ -35864,7 +35869,7 @@ FUNCTION ENVIOCOMPROBANTES
 	GO TOP 
 	replace ALL tabla WITH  ALLTRIM(v_tablamail), nombrearc WITH ALLTRIM(puntov)+"-"++REPLICATE('0',8-LEN(ALLTRIM(STR(numero))))+ALLTRIM(STR(numero))+"_"+REPLICATE('0',10-LEN(ALLTRIM(STR(idregistro))))+ALLTRIM(STR(idregistro))+".pdf"
 
-	SELECT idregistro, idcomproba, electro, entidad, tabla,nombrearc, email FROM compromailax INTO TABLE compromail
+	SELECT idregistro, idcomproba, electro, entidad, tabla,nombrearc, STRTRAN(email,';',',') as email FROM compromailax INTO TABLE compromail
 	
 		SELECT mailcomprobantes
 		APPEND FROM compromail 
