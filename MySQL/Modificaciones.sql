@@ -2263,7 +2263,7 @@ ALTER TABLE `detafactu` MODIFY COLUMN `idfacturah` INTEGER UNSIGNED NOT NULL DEF
 
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS `processar_alsafex`.`p_ultimoestado` $$
+DROP PROCEDURE IF EXISTS `p_ultimoestado` $$
 CREATE DEFINER=`tulior`@`%` PROCEDURE `p_ultimoestado`(in pidestadosreg int )
 BEGIN
 
@@ -2314,7 +2314,7 @@ ADD INDEX articulo_deposito (articulo, deposito);
 
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS `processar_horlit`.`p_depostock` $$
+DROP PROCEDURE IF EXISTS `p_depostock` $$
 CREATE DEFINER=`processaradmin`@`%` PROCEDURE `p_depostock`(in pdeposito int, in particulo char(50))
 BEGIN
 
