@@ -3435,7 +3435,7 @@ FUNCTION CargaCtaCteClientes
 
 		v_idfactura = v_idfactura_Ultimo 	
 		
-		
+		v_idfactura_max = v_idfactura
 		
 		
 		
@@ -3577,7 +3577,7 @@ FUNCTION CargaCtaCteClientes
 	*//* Actualizo los Numeros de Facturas y puntos de venta con los numero del comprobante
 	** pasado en el archivo de importacion en el campo observa1
 
-	 =CargaCtaCteCliRenumera ( v_idfactura_min, v_idfactura_max )
+	 =CargaCtaCteCliRenumera ( v_idfactura_min,  v_idfactura_max)
 
 
 	ENDIF 	&& 1- Carga de Archivo de comprobantes de ingreso y egeso -
@@ -3605,7 +3605,6 @@ FUNCTION CargaCtaCteCliRenumera
 	IF MESSAGEBOX("Desea Conservar la Numeración de Comprobantes Originales...",32+4+256,"Reenumeracion de Comprobantes") = 7 THEN 
 		RETURN 
 	ENDIF 
-
 
 
 	WAIT windows "Reenumerando Comprobantes ..." NOWAIT 
@@ -7562,7 +7561,7 @@ FUNCTION CargaNPPerfiles
 
 		
 		SELECT n.*,IIF(ISNULL(a.articulo)=.T.,'',a.articulo) as articulo, IIF(ISNULL(a.detalle)=.T.,'',a.detalle) as detarti, IIF(ISNULL(a.unidad)=.T.,'',a.unidad) as unidad, IIF(ISNULL(a.articulo)=.T.,.F.,.T.) as cargarcomp ;
-		 FROM npcarax n LEFT JOIN articulospro_sql a ON ALLTRIM(n.articulop) = ALLTRIM(a.codigop) INTO TABLE npcar
+		 FROM npcarax n LEFT JOIN articulospro_sql a ON ALLTRIM(n.articulop) == ALLTRIM(a.codigop) INTO TABLE npcar
 		
 		
 *** AQUI AGREGAR LOGICA PARA CONSULTAR Y ELIMINAR NP SI ASI LO DESEA QUIEN IMPORTA ***
