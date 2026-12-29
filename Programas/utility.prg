@@ -25048,8 +25048,6 @@ ENDFUNC
 
 ************************************************************************************
 ************************************************************************************
-
-
 FUNCTION Aso_StockArt
 PARAMETERS p_fechaI, p_fechaF
 *#/- Tipo de funciones de búsquedas de Datos en Esquemas Asociados
@@ -25114,8 +25112,10 @@ PARAMETERS p_fechaI, p_fechaF
 	* Arranco a recorrer los esquemas asociados y traerme los stock de cada uno
 	* Guardo el esquema en el que estoy trabajando 
 *	CREATE TABLE stockreto (articulo c(20), stocktot y)
-	CREATE TABLE stockreto (articulo c(20), stocktot y, pendiente Y,pendientef Y,pendienter Y, ingreso Y, egreso Y)
-	
+
+		CREATE TABLE stockreto (articulo c(20), stocktot y, pendiente Y,pendientef Y,pendienter Y, ingreso Y, egreso Y, ingresof Y, egresof Y)
+*!*		CREATE TABLE stockreto (articulo c(20), stocktot N(13,2), pendiente N(13,2),pendientef N(13,2),pendienter N(13,2), ingreso N(13,2), egreso N(13,2), ingresof N(13,2), egresof N(13,2))
+
 	vs_db_sysbgproce = _SYSBGPROCE 
 	_SYSBBPROCE = 0 && detiene la ejecucion de procesos de Relojes en Segundo Plano
 	vs_db_server = _SYSMYSQL_SERVER
@@ -25162,8 +25162,17 @@ PARAMETERS p_fechaI, p_fechaF
 		    RETURN ""
 		ENDIF 		
 		SELECT * FROM r_articulostock_asql INTO TABLE r_articulostocksql
+		
+		ALTER table r_articulostocksql alter COLUMN articulo C(20)
+		ALTER table r_articulostocksql alter COLUMN stocktot Y
+		ALTER table r_articulostocksql alter COLUMN pendiente Y
+		ALTER table r_articulostocksql alter COLUMN pendientef Y
+		ALTER table r_articulostocksql alter COLUMN pendienter Y
+				
+		
+		
 		SELECT r_articulostocksql
-		replace stocktot WITH 0, pendiente WITH 0,pendientef WITH 0 ,pendienter WITH 0 FOR ISNULL(stocktot)
+		replace stocktot WITH 0.00, pendiente WITH 0.00,pendientef WITH 0.00 ,pendienter WITH 0.00 FOR ISNULL(stocktot)
 		
 		
 		
@@ -25172,11 +25181,11 @@ PARAMETERS p_fechaI, p_fechaF
 		
 		*** Calculo lo movimientos en el periodo ***
 		
-		sqlmatriz(1)=" SELECT a.articulo, sum(if(t.ie = 'E',a.cantidad,0)) as egreso,sum(if(t.ie = 'I',a.cantidad,0)) as ingreso "
+		sqlmatriz(1)=" SELECT a.articulo, sum(if(t.ie = 'E',a.cantidad,(0.00*1000))) as egreso,sum(if(t.ie = 'I',a.cantidad,(0.00*1000))) as ingreso "
 		sqlmatriz(2)=" FROM ajustestockh a left join tipomstock t on a.idtipomov = t.idtipomov "
 		sqlmatriz(3)=" where fecha between '"+ALLTRIM(v_fechaINI)+"' and '"+ALLTRIM(v_fechaFIN)+"' group by a.articulo "
 	
-		verror=sqlrun(vconeccionA,"r_movimientosstock_sql")
+		verror=sqlrun(vconeccionA,"r_movimientosstock_sqla")
 		IF verror=.f.  
 		    MESSAGEBOX("Ha Ocurrido un Error al Obtener los movimientoes de stock en Esquemas Asociados ",0+48+0,"Error")
 			* me desconecto	
@@ -25195,35 +25204,100 @@ PARAMETERS p_fechaI, p_fechaF
 		    RETURN ""
 		ENDIF 	
 		
+		SELECT * FROM r_movimientosstock_sqla INTO TABLE r_movimientosstock_sql
+		
+		ALTER table r_movimientosstock_sql alter COLUMN articulo C(20)
+		ALTER table r_movimientosstock_sql alter COLUMN ingreso Y
+		ALTER table r_movimientosstock_sql alter COLUMN egreso Y
+		
+		
+		
+		*** Calculo los movimientos fuera del periodo ***
+		sqlmatriz(1)=" SELECT a.articulo, sum(if(t.ie = 'E',a.cantidad,(0.00*1000))) as egresof,sum(if(t.ie = 'I',a.cantidad,(0.00*1000))) as ingresof "
+ 		sqlmatriz(2)=" FROM ajustestockh a left join tipomstock t on a.idtipomov = t.idtipomov "
+		sqlmatriz(3)=" where fecha  >'"+ALLTRIM(v_fechaFIN)+"' group by a.articulo "
+ 
+ 
+		verror=sqlrun(vconeccionA,"r_movifuerastock_sqla")
+		IF verror=.f.  
+		    MESSAGEBOX("Ha Ocurrido un Error al Obtener los movimientoes de stock en Esquemas Asociados ",0+48+0,"Error")
+			* me desconecto	
+
+			_SYSMYSQL_SERVER = vs_db_server 
+			_SYSMYSQL_USER	 = vs_db_user   	
+			_SYSMYSQL_PASS 	 = vs_db_pass   
+			_SYSMYSQL_PORT 	 = vs_db_port   
+			_SYSSCHEMA    	 = vs_db_schema 
+			_SYSDESCRIP  	 = vs_db_descrip
+			_SYSBGPROCE 	 = vs_db_sysbgproce
+			=abreycierracon(vconeccionA,"")
+			USE IN dbasociada_sql
+			
+			SELECT &valias
+		    RETURN ""
+		ENDIF 	
+		
+		SELECT * FROM r_movifuerastock_sqla INTO TABLE r_movifuerastock_sql
+		
+		ALTER table r_movifuerastock_sql alter COLUMN articulo C(20)
+		ALTER table r_movifuerastock_sql alter COLUMN ingresof Y
+		ALTER table r_movifuerastock_sql alter COLUMN egresof Y
+		
+*!*				MESSAGEBOX("A1")
+*!*			SELECT r_articulostocksql 
+*!*			BROWSE 
+*!*			
+*!*			SELECT r_movifuerastock_sql 
+*!*			BROWSE 
+		
 		SELECT r_movimientosstock_sql
 		GO TOP 
+*!*			BROWSE 
 		IF !EOF() THEN 	
-			SELECT s.*, IIF(ISNULL(m.ingreso)=.T.,0.00,m.ingreso) as ingreso, IIF(ISNULL(m.egreso)=.T.,0.00,m.egreso) as egreso FROM  r_articulostocksql s ;
-							LEFT JOIN r_movimientosstock_sql m ON s.articulo = m.articulo INTO TABLE r_artmovStocksql
-		
+			
+			SELECT s.*, IIF(ISNULL(m.ingreso)=.T.,(0.00*1000),m.ingreso) as ingreso, IIF(ISNULL(m.egreso)=.T.,(0.00*1000),m.egreso) as egreso, ;
+			IIF(ISNULL(f.ingresof)=.T.,(0.00*1000),f.ingresof) as ingresof, IIF(ISNULL(f.egresof)=.T.,(0.00*1000),f.egresof) as egresof ;
+			FROM  r_articulostocksql s LEFT JOIN r_movimientosstock_sql m ON s.articulo = m.articulo LEFT JOIN r_movifuerastock_sql f ON s.articulo = f.articulo INTO TABLE r_artmovStocksql
+			
 		ELSE 
-			SELECT s.*, 0.00 as ingreso, 0.00 as egreso FROM  r_articulostocksql s INTO TABLE r_artmovStocksql
+	
+			SELECT s.*, (0.00*1000) as ingreso, (0.00*1000) as egreso, (0.00*1000) as ingresof, (0.00*1000) as egresof FROM  r_articulostocksql s INTO TABLE r_artmovStocksql
 			
 		ENDIF 
-
+		ALTER table r_artmovStocksql alter COLUMN ingreso Y
+		ALTER table r_artmovStocksql alter COLUMN egreso Y
+		ALTER table r_artmovStocksql alter COLUMN ingresof Y
+		ALTER table r_artmovStocksql alter COLUMN egreso Y
+		
+		
+		SELECT stockreto
+	
+		
+		SELECT r_artmovStocksql
+				
 		SELECT stockreto
 		APPEND FROM r_artmovStocksql
+		
+		SELECT stockreto
+		
+		
 		USE IN r_articulostocksql
 		USE IN r_articulostock_asql
 		USE IN r_movimientosstock_sql 
+		USE IN r_movifuerastock_sql
 		* me desconecto	
 		=abreycierracon(vconeccionA,"")
-		
+
 		SELECT dbasociada_sql
 		SKIP 	
 	ENDDO 
 
-	
+ 
 	SET ENGINEBEHAVIOR 70
-	SELECT articulo, SUM(IIF(ISNULL(stocktot),0,stocktot)) as stock,SUM(IIF(ISNULL(pendiente),0,pendiente)) as pendiente, ;
-	SUM(IIF(ISNULL(pendientef),0,pendientef)) as pendientef,SUM(IIF(ISNULL(pendienter),0,pendienter)) as pendienter, ingreso,egreso FROM stockreto INTO TABLE &v_stockreto GROUP BY articulo 
+	SELECT articulo, SUM(IIF(ISNULL(stocktot),(0.00*1000),stocktot+egresof-ingresof)) as stock,SUM(IIF(ISNULL(pendiente),(0.00*1000),pendiente)) as pendiente, ;
+	SUM(IIF(ISNULL(pendientef),(0.00*1000),pendientef)) as pendientef,SUM(IIF(ISNULL(pendienter),(0.00*1000),pendienter)) as pendienter,  ingreso, egreso FROM stockreto INTO TABLE &v_stockreto GROUP BY articulo  
 	SET ENGINEBEHAVIOR 90
-	
+
 	USE IN stockreto
 	USE IN &v_stockreto
 	USE IN dbasociada_sql
@@ -25239,6 +25313,198 @@ PARAMETERS p_fechaI, p_fechaF
 	SELECT &valias
 	RETURN v_stockreto 
 ENDFUNC 
+
+
+
+*!*	FUNCTION Aso_StockArt
+*!*	PARAMETERS p_fechaI, p_fechaF
+*!*	*#/- Tipo de funciones de búsquedas de Datos en Esquemas Asociados
+*!*	*----------------------------------------------------------------
+*!*	** Obtiene el Stock de Artículos de las bases de Datos asociadas
+*!*	** PARAMETROS: 
+*!*	**	p_fechaI: Fecha de inicio del periodo para buscar movimientos
+*!*	**	p_fechaF: Fecha de fin del periodo para buscar movimientos
+*!*	* * retorna una tabla con el stock de artículos en los esquemas asociados
+*!*	*#/----------------------------------------------------------------
+
+*!*		
+*!*		v_fechaINI = ""
+*!*		v_fechaFIN = ""
+*!*		
+*!*		IF TYPE('p_fechaI') == 'C'
+*!*			v_fechaINI = p_fechaI
+*!*		ELSE
+*!*			v_fechaINI = DTOS(DATE())
+*!*		ENDIF 
+*!*		
+*!*		
+*!*		IF TYPE('p_fechaF') == 'C'
+*!*			v_fechaFIN = p_fechaF
+*!*		ELSE
+*!*		
+*!*			v_fechaFIN = DTOS(DATE())
+*!*		ENDIF 
+*!*		
+*!*		
+*!*		
+*!*		valias = ALIAS()
+*!*		
+*!*		v_stockreto = 'stockreto'+frandom()
+*!*		
+*!*		* Me conecto a la base de datos *
+*!*		vconeccionA=abreycierracon(0,_SYSSCHEMA)	
+*!*		* Obtengo los datos de los esquemas asociados
+*!*		sqlmatriz(1)=" select * from dbasociada "
+*!*		verror=sqlrun(vconeccionA,"dbasociada_sql")
+*!*		IF verror=.f.  
+*!*		    MESSAGEBOX("Ha Ocurrido un Error al Obtener los esquemas asociados ",0+48+0,"Error")
+*!*			* me desconecto	
+*!*			=abreycierracon(vconeccionA,"")
+*!*			SELECT &valias
+*!*		    RETURN ""
+*!*		ENDIF 
+*!*		
+*!*		SELECT dbasociada_sql
+*!*		GO TOP 
+*!*		
+*!*		IF EOF() THEN 
+*!*			USE IN dbasociada_sql
+*!*			* me desconecto	
+*!*			=abreycierracon(vconeccionA,"")
+*!*			SELECT &valias
+*!*			RETURN ""
+*!*		ENDIF 
+*!*		* me desconecto	
+*!*		=abreycierracon(vconeccionA,"")
+
+*!*		* Arranco a recorrer los esquemas asociados y traerme los stock de cada uno
+*!*		* Guardo el esquema en el que estoy trabajando 
+*!*	*	CREATE TABLE stockreto (articulo c(20), stocktot y)
+*!*		CREATE TABLE stockreto (articulo c(20), stocktot y, pendiente Y,pendientef Y,pendienter Y, ingreso Y, egreso Y)
+*!*		
+*!*		vs_db_sysbgproce = _SYSBGPROCE 
+*!*		_SYSBBPROCE = 0 && detiene la ejecucion de procesos de Relojes en Segundo Plano
+*!*		vs_db_server = _SYSMYSQL_SERVER
+*!*		vs_db_user   = _SYSMYSQL_USER	
+*!*		vs_db_pass   = _SYSMYSQL_PASS  
+*!*		vs_db_port   = _SYSMYSQL_PORT  
+*!*		vs_db_schema = _SYSSCHEMA    
+*!*		vs_db_descrip= _SYSDESCRIP  
+
+*!*		SELECT dbasociada_sql 
+*!*		GO TOP 
+*!*		DO WHILE !EOF()
+
+*!*			_SYSMYSQL_SERVER = IIF(EMPTY(ALLTRIM(dbasociada_sql.host))=.T.,vs_db_server,ALLTRIM(dbasociada_sql.host))
+*!*			_SYSMYSQL_USER	 = IIF(EMPTY(ALLTRIM(dbasociada_sql.usuario))=.T.,vs_db_user,ALLTRIM(dbasociada_sql.usuario))    	
+*!*			_SYSMYSQL_PASS 	 = IIF(EMPTY(ALLTRIM(dbasociada_sql.password))=.T.,vs_db_pass,ALLTRIM(dbasociada_sql.password))
+*!*			_SYSMYSQL_PORT 	 = IIF(EMPTY(ALLTRIM(dbasociada_sql.port))=.T.,vs_db_port,ALLTRIM(dbasociada_sql.port))
+*!*			_SYSSCHEMA    	 = IIF(EMPTY(ALLTRIM(dbasociada_sql.schemma))=.T.,vs_db_schema,ALLTRIM(dbasociada_sql.schemma))
+*!*			_SYSDESCRIP  	 = ALLTRIM(dbasociada_sql.descrip)
+
+*!*		
+*!*			* Me conecto a la base de datos *
+*!*			vconeccionA=abreycierracon(0,_SYSSCHEMA)	
+
+*!*	*		sqlmatriz(1)=" select * from r_articulostock "
+*!*			sqlmatriz(1)="  select articulo, SUM(stocktot) as stocktot, sum(pendiente) as pendiente, sum(pendientef) as pendientef, sum(pendienter) as pendienter "
+*!*			sqlmatriz(2)=" from r_depostock group by articulo "
+*!*			verror=sqlrun(vconeccionA,"r_articulostock_asql")
+*!*			IF verror=.f.  
+*!*			    MESSAGEBOX("Ha Ocurrido un Error al Obtener el Stock en Esquemas Asociados ",0+48+0,"Error")
+*!*				* me desconecto	
+
+*!*				_SYSMYSQL_SERVER = vs_db_server 
+*!*				_SYSMYSQL_USER	 = vs_db_user   	
+*!*				_SYSMYSQL_PASS 	 = vs_db_pass   
+*!*				_SYSMYSQL_PORT 	 = vs_db_port   
+*!*				_SYSSCHEMA    	 = vs_db_schema 
+*!*				_SYSDESCRIP  	 = vs_db_descrip
+*!*				_SYSBGPROCE 	 = vs_db_sysbgproce
+*!*				=abreycierracon(vconeccionA,"")
+*!*				USE IN dbasociada_sql
+*!*				
+*!*				SELECT &valias
+*!*			    RETURN ""
+*!*			ENDIF 		
+*!*			SELECT * FROM r_articulostock_asql INTO TABLE r_articulostocksql
+*!*			SELECT r_articulostocksql
+*!*			replace stocktot WITH 0, pendiente WITH 0,pendientef WITH 0 ,pendienter WITH 0 FOR ISNULL(stocktot)
+*!*			
+*!*			
+*!*			
+*!*			
+*!*	*		SELECT a.articulo, a.cantidad, sum(if(t.ie = 'E',a.cantidad,0)) as egreso,sum(if(t.ie = 'I',a.cantidad,0)) as ingreso FROM ajustestockh a left join tipomstock t on a.idtipomov = t.idtipomov where fecha between '20250701' and '20250716' group by a.articulo;
+*!*			
+*!*			*** Calculo lo movimientos en el periodo ***
+*!*			
+*!*			sqlmatriz(1)=" SELECT a.articulo, sum(if(t.ie = 'E',a.cantidad,0)) as egreso,sum(if(t.ie = 'I',a.cantidad,0)) as ingreso "
+*!*			sqlmatriz(2)=" FROM ajustestockh a left join tipomstock t on a.idtipomov = t.idtipomov "
+*!*			sqlmatriz(3)=" where fecha between '"+ALLTRIM(v_fechaINI)+"' and '"+ALLTRIM(v_fechaFIN)+"' group by a.articulo "
+*!*		
+*!*			verror=sqlrun(vconeccionA,"r_movimientosstock_sql")
+*!*			IF verror=.f.  
+*!*			    MESSAGEBOX("Ha Ocurrido un Error al Obtener los movimientoes de stock en Esquemas Asociados ",0+48+0,"Error")
+*!*				* me desconecto	
+
+*!*				_SYSMYSQL_SERVER = vs_db_server 
+*!*				_SYSMYSQL_USER	 = vs_db_user   	
+*!*				_SYSMYSQL_PASS 	 = vs_db_pass   
+*!*				_SYSMYSQL_PORT 	 = vs_db_port   
+*!*				_SYSSCHEMA    	 = vs_db_schema 
+*!*				_SYSDESCRIP  	 = vs_db_descrip
+*!*				_SYSBGPROCE 	 = vs_db_sysbgproce
+*!*				=abreycierracon(vconeccionA,"")
+*!*				USE IN dbasociada_sql
+*!*				
+*!*				SELECT &valias
+*!*			    RETURN ""
+*!*			ENDIF 	
+*!*			
+*!*			SELECT r_movimientosstock_sql
+*!*			GO TOP 
+*!*			IF !EOF() THEN 	
+*!*				SELECT s.*, IIF(ISNULL(m.ingreso)=.T.,0.00,m.ingreso) as ingreso, IIF(ISNULL(m.egreso)=.T.,0.00,m.egreso) as egreso FROM  r_articulostocksql s ;
+*!*								LEFT JOIN r_movimientosstock_sql m ON s.articulo = m.articulo INTO TABLE r_artmovStocksql
+*!*			
+*!*			ELSE 
+*!*				SELECT s.*, 0.00 as ingreso, 0.00 as egreso FROM  r_articulostocksql s INTO TABLE r_artmovStocksql
+*!*				
+*!*			ENDIF 
+
+*!*			SELECT stockreto
+*!*			APPEND FROM r_artmovStocksql
+*!*			USE IN r_articulostocksql
+*!*			USE IN r_articulostock_asql
+*!*			USE IN r_movimientosstock_sql 
+*!*			* me desconecto	
+*!*			=abreycierracon(vconeccionA,"")
+*!*			
+*!*			SELECT dbasociada_sql
+*!*			SKIP 	
+*!*		ENDDO 
+
+*!*		
+*!*		SET ENGINEBEHAVIOR 70
+*!*		SELECT articulo, SUM(IIF(ISNULL(stocktot),0,stocktot)) as stock,SUM(IIF(ISNULL(pendiente),0,pendiente)) as pendiente, ;
+*!*		SUM(IIF(ISNULL(pendientef),0,pendientef)) as pendientef,SUM(IIF(ISNULL(pendienter),0,pendienter)) as pendienter, ingreso,egreso FROM stockreto INTO TABLE &v_stockreto GROUP BY articulo 
+*!*		SET ENGINEBEHAVIOR 90
+*!*		
+*!*		USE IN stockreto
+*!*		USE IN &v_stockreto
+*!*		USE IN dbasociada_sql
+
+*!*		_SYSMYSQL_SERVER = vs_db_server 
+*!*		_SYSMYSQL_USER	 = vs_db_user   	
+*!*		_SYSMYSQL_PASS 	 = vs_db_pass   
+*!*		_SYSMYSQL_PORT 	 = vs_db_port   
+*!*		_SYSSCHEMA    	 = vs_db_schema 
+*!*		_SYSDESCRIP  	 = vs_db_descrip
+*!*		_SYSBGPROCE 	 = vs_db_sysbgproce
+
+*!*		SELECT &valias
+*!*		RETURN v_stockreto 
+*!*	ENDFUNC 
 
 
 
